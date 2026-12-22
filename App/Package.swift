@@ -53,6 +53,8 @@ let package = Package(
                 .product(name: "FP",                    package: "FP"),
                 .product(name: "SwiftRex",              package: "SwiftRex"),
                 .product(name: "SwiftRex.Architecture", package: "SwiftRex"),
+                .product(name: "SwiftRex.ReactiveConcurrency", package: "SwiftRex"),
+                .product(name: "ReactiveConcurrency",   package: "ReactiveConcurrency"),
                 .product(name: "Vitral",                package: "Vitral"),
             ]
         ),
@@ -152,6 +154,7 @@ let package = Package(
                 .product(name: "SwiftRex",             package: "SwiftRex"),
                 .product(name: "SwiftRex.Architecture", package: "SwiftRex"),
                 .product(name: "SwiftRex.Testing",     package: "SwiftRex"),
+                .product(name: "ReactiveConcurrency",   package: "ReactiveConcurrency"),
             ]
         ),
     ],

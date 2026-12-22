@@ -51,16 +51,15 @@ extension World {
             deviceTraits: deviceTraits,
             solver:       { plan, model in Solver.solve(plan: plan, model: model).map { $0.mapError { $0 as Error } }.eraseToThrowingPublisher() },
             saveDocument: { doc in
-                Result {
+                fileAccess {
                     let dir = try biokineticsDocs()
                     let data = try encoder.encode(doc)
                     try data.write(to: dir.appendingPathComponent("\(doc.id).json"),
                                    options: .atomic)
                 }
-                .mapError { PersistenceError.fileSystemFailed($0.localizedDescription) }
             },
             loadAllDocuments: {
-                Result<[ModelDocument], Error> {
+                fileAccess {
                     let dir = try biokineticsDocs()
                     let urls = try FileManager.default
                         .contentsOfDirectory(at: dir, includingPropertiesForKeys: nil)
@@ -74,15 +73,13 @@ extension World {
                     }
                     return docs.sorted { $0.name.compare($1.name, locale: locale) == .orderedAscending }
                 }
-                .mapError { PersistenceError.fileSystemFailed($0.localizedDescription) }
             },
             deleteDocument: { id in
-                Result {
+                fileAccess {
                     let file = try biokineticsDocs().appendingPathComponent("\(id).json")
                     guard FileManager.default.fileExists(atPath: file.path) else { return }
                     try FileManager.default.removeItem(at: file)
                 }
-                .mapError { PersistenceError.fileSystemFailed($0.localizedDescription) }
             }
         )
     }
@@ -161,6 +158,11 @@ private func localeFormatScientific(_ locale: Locale) -> @Sendable (Double, Int)
 }
 
 // MARK: - Helpers
+
+/// Work on the document files, as a publisher: cold, off the main actor, one value or a typed failure.
+private func fileAccess<A: Sendable>(_ work: @escaping @Sendable () throws -> A) -> Publisher<A, PersistenceError> {
+    .future { Result(catching: work).mapError { PersistenceError.fileSystemFailed($0.localizedDescription) } }
+}
 
 private func biokineticsDocs() throws -> URL {
     let docs = try FileManager.default.url(
