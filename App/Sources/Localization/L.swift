@@ -83,6 +83,7 @@ public enum L {
         public static var delete: LocalizedStringKey { "Delete" }
         public static var document: LocalizedStringKey { "Document" }
         public static var done: LocalizedStringKey { "Done" }
+        public static var duplicate: LocalizedStringKey { "Duplicate" }
         public static var edit: LocalizedStringKey { "Edit" }
         public static var field: LocalizedStringKey { "Field" }
         public static var inspector: LocalizedStringKey { "Inspector" }
@@ -318,6 +319,7 @@ public enum L {
             public static var delete: LocalizedStringResource { "Delete" }
             public static var document: LocalizedStringResource { "Document" }
             public static var done: LocalizedStringResource { "Done" }
+            public static var duplicate: LocalizedStringResource { "Duplicate" }
             public static var edit: LocalizedStringResource { "Edit" }
             public static var field: LocalizedStringResource { "Field" }
             public static var inspector: LocalizedStringResource { "Inspector" }
