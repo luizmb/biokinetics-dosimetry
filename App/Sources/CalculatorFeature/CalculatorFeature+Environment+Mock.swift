@@ -3,6 +3,7 @@ import Foundation
 ///
 /// Use these in unit tests and SwiftUI previews instead of inline closures.
 #if DEBUG
+import AppDomain
 import Darwin      // exp
 import Domain      // CompartmentalModel, BiokineticsSimulationPlan
 import ReactiveConcurrency
@@ -30,16 +31,16 @@ public extension CalculatorFeature.Environment {
 
     /// Returns plausible exponential-decay curves for every solve request.
     static var alwaysSucceed: CalculatorFeature.Environment {
-        .init(solve: mockSolve, formatDouble: { v, dp in String(format: "%.\(dp)f", v) }, parseDouble: { Double($0) }, formatScientific: { v, dp in String(format: "%.\(dp)e", v) }, formatInteger: { String($0) }, formatSignificant: { String(format: "%.4g", $0) })
+        .init(solve: mockSolve, formatDouble: { v, dp in String(format: "%.\(dp)f", v) }, number: numberCodec(NumberSymbols(decimalSeparator: ".")), formatScientific: { v, dp in String(format: "%.\(dp)e", v) }, formatInteger: { String($0) }, formatSignificant: { String(format: "%.4g", $0) })
     }
 
     /// Returns the provided data for every solve request, ignoring the plan and model.
     static func succeeds(with data: [[Double]]) -> CalculatorFeature.Environment {
-        .init(solve: { _, _ in Publisher.future { .success(data) } }, formatDouble: { v, dp in String(format: "%.\(dp)f", v) }, parseDouble: { Double($0) }, formatScientific: { v, dp in String(format: "%.\(dp)e", v) }, formatInteger: { String($0) }, formatSignificant: { String(format: "%.4g", $0) })
+        .init(solve: { _, _ in Publisher.future { .success(data) } }, formatDouble: { v, dp in String(format: "%.\(dp)f", v) }, number: numberCodec(NumberSymbols(decimalSeparator: ".")), formatScientific: { v, dp in String(format: "%.\(dp)e", v) }, formatInteger: { String($0) }, formatSignificant: { String(format: "%.4g", $0) })
     }
 
     static var alwaysFails: CalculatorFeature.Environment {
-        .init(solve: { _, _ in Publisher.future { .success([]) } }, formatDouble: { v, dp in String(format: "%.\(dp)f", v) }, parseDouble: { Double($0) }, formatScientific: { v, dp in String(format: "%.\(dp)e", v) }, formatInteger: { String($0) }, formatSignificant: { String(format: "%.4g", $0) })
+        .init(solve: { _, _ in Publisher.future { .success([]) } }, formatDouble: { v, dp in String(format: "%.\(dp)f", v) }, number: numberCodec(NumberSymbols(decimalSeparator: ".")), formatScientific: { v, dp in String(format: "%.\(dp)e", v) }, formatInteger: { String($0) }, formatSignificant: { String(format: "%.4g", $0) })
     }
 
     static var realBirchall: CalculatorFeature.Environment {
@@ -49,7 +50,7 @@ public extension CalculatorFeature.Environment {
                                                solver: .birchall(composition: .perTime)),
                 model: model
             ).map { $0.mapError { $0 as Error } }.eraseToThrowingPublisher()
-        }, formatDouble: { v, dp in String(format: "%.\(dp)f", v) }, parseDouble: { Double($0) }, formatScientific: { v, dp in String(format: "%.\(dp)e", v) }, formatInteger: { String($0) }, formatSignificant: { String(format: "%.4g", $0) })
+        }, formatDouble: { v, dp in String(format: "%.\(dp)f", v) }, number: numberCodec(NumberSymbols(decimalSeparator: ".")), formatScientific: { v, dp in String(format: "%.\(dp)e", v) }, formatInteger: { String($0) }, formatSignificant: { String(format: "%.4g", $0) })
     }
 }
 

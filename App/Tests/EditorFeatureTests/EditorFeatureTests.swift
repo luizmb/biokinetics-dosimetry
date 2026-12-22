@@ -106,7 +106,7 @@ struct EditorFeatureBehaviorTests {
         let vs = EditorFeature.mapState(env)(loaded(document))
         let link = document.model.connections[1]
         #expect(vs.links[1].rateText == env.formatScientific(link.rate / 24, 2))
-        #expect(vs.nuclides[0].halfLifeInputText == env.formatDouble(document.model.nuclides[0].halfLife * 24, 4))
+        #expect(vs.nuclides[0].halfLifeInputText == env.number.text(of: document.model.nuclides[0].halfLife * 24))
         #expect(vs.units.time == .hours)
     }
 

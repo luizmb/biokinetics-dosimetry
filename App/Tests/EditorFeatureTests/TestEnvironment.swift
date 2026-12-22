@@ -1,3 +1,4 @@
+import AppDomain
 import DataStructure
 import EditorFeature
 import Foundation
@@ -18,7 +19,7 @@ extension EditorFeature.Environment {
             formatScientific: { v, dp in String(format: "%.\(dp)e", v) },
             formatInteger: { String($0) },
             formatSignificant: { String(format: "%.4g", $0) },
-            parseDouble: { Double($0) }
+            number: numberCodec(NumberSymbols(decimalSeparator: "."))
         )
     }
 }

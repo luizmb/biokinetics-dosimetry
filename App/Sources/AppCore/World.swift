@@ -17,7 +17,7 @@ public struct World: Sendable {
     public let newId:        @Sendable () -> UUID
     public let seedId:       @Sendable (String) -> UUID  // stable UUID for a named seed slot
     public let formatDouble: @Sendable (Double, Int) -> String    // (value, decimalPlaces) — locale-aware
-    public let parseDouble:  @Sendable (String) -> Double?        // locale-aware input parsing
+    public let number:       NumberCodec                          // editable numbers, read and written alike
     public let formatScientific: @Sendable (Double, Int) -> String  // (value, mantissa decimals) — 1.23e-05
     public let formatInteger:    @Sendable (Int) -> String
     public let formatSignificant: @Sendable (Double) -> String      // up to four significant digits
@@ -35,7 +35,7 @@ public struct World: Sendable {
         newId:        @escaping @Sendable () -> UUID,
         seedId:       @escaping @Sendable (String) -> UUID,
         formatDouble: @escaping @Sendable (Double, Int) -> String,
-        parseDouble:  @escaping @Sendable (String) -> Double?,
+        number:       NumberCodec,
         formatScientific: @escaping @Sendable (Double, Int) -> String,
         formatInteger: @escaping @Sendable (Int) -> String,
         formatSignificant: @escaping @Sendable (Double) -> String,
@@ -50,7 +50,7 @@ public struct World: Sendable {
         self.newId        = newId
         self.seedId       = seedId
         self.formatDouble = formatDouble
-        self.parseDouble  = parseDouble
+        self.number       = number
         self.formatScientific = formatScientific
         self.formatInteger = formatInteger
         self.formatSignificant = formatSignificant
