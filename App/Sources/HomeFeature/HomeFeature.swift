@@ -192,7 +192,7 @@ public enum HomeFeature {
                 if case .success(let docs) = result, docs.isEmpty {
                     // First launch: build seeds using injected seedId, then dispatch seedsReady.
                     return .produce { ctx in
-                        .just(.seedsReady(SeedDocuments.samples(idFor: ctx.environment.seedId).map { $0.localized(by: L.domainString) }))
+                        .just(.seedsReady(SeedDocuments.samples(idFor: ctx.environment.seedId).map { $0.localized { ctx.environment.localized(L.Resource.domain($0)) } }))
                     }
                 }
                 return .reduce { state in
@@ -208,7 +208,7 @@ public enum HomeFeature {
                     let model   = CompartmentalModel(nuclides: [nuclide], compartments: [], connections: [])
                     let newDoc  = ModelDocument(
                         id:    ctx.environment.newId(),
-                        name:  name.trimmingCharacters(in: .whitespaces).isEmpty ? String(localized: L.Resource.Home.untitled) : name,
+                        name:  name.trimmingCharacters(in: .whitespaces).isEmpty ? ctx.environment.localized(L.Resource.Home.untitled) : name,
                         field: field,
                         model: model
                     )
@@ -234,7 +234,7 @@ public enum HomeFeature {
                                         let model = xmlModel.toCompartmentalModel()
                                         return ModelDocument(
                                             id:          ctx.environment.newId(),
-                                            name:        xmlModel.modelo?.name ?? String(localized: L.Resource.Home.importedModel),
+                                            name:        xmlModel.modelo?.name ?? ctx.environment.localized(L.Resource.Home.importedModel),
                                             description: xmlModel.modelo?.description ?? "",
                                             model:       model,
                                             visuals:     Self.visuals(from: xmlModel, model: model)
@@ -254,7 +254,7 @@ public enum HomeFeature {
                 return .reduce { $0.filePicker = .loaded(); $0.documents = $0.documents.startLoading() }
                     .produce { ctx in
                         let result = parseCSVRateMatrix(data: data)
-                            .map { model in model.asModelDocument(id: ctx.environment.newId(), name: String(localized: L.Resource.Home.importedCsvModel)) }
+                            .map { model in model.asModelDocument(id: ctx.environment.newId(), name: ctx.environment.localized(L.Resource.Home.importedCsvModel)) }
                             .mapError { err in
                                 DecodingError.dataCorrupted(
                                     DecodingError.Context(codingPath: [], debugDescription: err.localizedDescription)
@@ -318,7 +318,7 @@ public enum HomeFeature {
                 // Which samples are missing is decided against the documents as they are when the
                 // restore runs, in `.sampleModelsRestored`.
                 return .produce { ctx in
-                    .just(.sampleModelsRestored(SeedDocuments.samples(idFor: ctx.environment.seedId).map { $0.localized(by: L.domainString) }))
+                    .just(.sampleModelsRestored(SeedDocuments.samples(idFor: ctx.environment.seedId).map { $0.localized { ctx.environment.localized(L.Resource.domain($0)) } }))
                 }
 
             case .sampleModelsRestored(let samples):
@@ -352,8 +352,7 @@ public enum HomeFeature {
             return .reduce { _ in }
         }
         return .produce { ctx in
-            // Named in the effect: the reader's language is read here, never in a reducer.
-            let nameOnly = String(localized: L.Resource.Home.copyOf(original.name))
+            let nameOnly = ctx.environment.localized(L.Resource.Home.copyOf(original.name))
             let copy = ModelDocument(
                 id:          ctx.environment.newId(),
                 name:        nameOnly,

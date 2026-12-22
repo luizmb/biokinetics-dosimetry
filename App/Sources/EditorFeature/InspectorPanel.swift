@@ -40,6 +40,7 @@ struct NuclideEditBinding {
 struct EditorInspectorPanel: View {
     let lingo: FieldLingo
     let units: WorkingUnits
+    let words: FieldWords
     let nuclides:             [EditorFeature.NuclideRow]
     let compartments:         [EditorFeature.CompartmentRow]
     let links:                [EditorFeature.LinkRow]
@@ -347,7 +348,7 @@ struct EditorInspectorPanel: View {
         _ link: EditorFeature.LinkRow,
         bindings: LinkFieldBindings
     ) -> some View {
-        SectionLabel(L.Editor.rateWithUnit(L.domainString(units.rate.symbol)))
+        SectionLabel(L.Editor.rateWithUnit(words.rate))
         FieldText(L.Editor.rate, text: bindings.rateText, keyboard: .decimal, isMonospaced: true, onEndEditing: onEndNumberEditing)
             .padding(.bottom, 18)
 

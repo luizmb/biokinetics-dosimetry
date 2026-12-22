@@ -8,9 +8,23 @@ public extension L {
     }
 }
 
+public extension L.Resource {
+    /// The same word as a resource, for whoever holds the reader's language to turn into text.
+    static func domain(_ english: String) -> LocalizedStringResource {
+        LocalizedStringResource(String.LocalizationValue(english))
+    }
+}
+
+/// Turns a resource into text in one language. The world makes it; nothing else asks which language that is.
+public typealias Localizer = @Sendable (LocalizedStringResource) -> String
+
 public extension L {
-    /// The same word as a string, for a format that takes one (a unit inside "Duration (%@)").
-    static func domainString(_ english: String) -> String {
-        String(localized: String.LocalizationValue(english))
+    /// The texts in `locale`'s language.
+    static func localizer(_ locale: Locale) -> Localizer {
+        { resource in
+            var resource = resource
+            resource.locale = locale
+            return String(localized: resource)
+        }
     }
 }

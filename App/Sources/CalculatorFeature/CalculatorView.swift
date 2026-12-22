@@ -77,6 +77,7 @@ public struct CalculatorView: View {
         return CalculatorContent(
             documentName:         viewStore.state.documentName,
             units: viewStore.state.units.value,
+            words: viewStore.state.words.value,
             halfLife:             viewStore.state.halfLife,
             variants:             viewStore.state.variants.value,
             solver:               viewStore.state.solver.value,
@@ -134,6 +135,7 @@ struct CalculatorContent: View {
     // MARK: Read-only view state
     let documentName: String
     let units: WorkingUnits
+    let words: FieldWords
     let halfLife: Double
     let variants: [String]
     let solver: SolverMethod
@@ -199,6 +201,7 @@ struct CalculatorContent: View {
                 ParameterContent(
                     paramBindings: paramBindings,
                     units: units,
+                    words: words,
                     variants: variants, solver: solver,
                     isCalculating: isCalculating,
                     validationIssues: validationIssues,
@@ -264,7 +267,7 @@ struct CalculatorContent: View {
             // Report tab
             ReportContent(
                 reportRows: reportRows, compartmentNames: compartmentNames,
-                units: units, isCompact: true
+                words: words, isCompact: true
             )
             .tabItem { Label(L.Calc.report, systemImage: "tablecells") }
             .tag(CalculatorFeature.CalcView.report)
@@ -274,6 +277,7 @@ struct CalculatorContent: View {
             ParameterContent(
                     paramBindings: paramBindings,
                     units: units,
+                    words: words,
                     variants: variants, solver: solver,
                     isCalculating: isCalculating,
                     validationIssues: validationIssues,
@@ -363,7 +367,7 @@ struct CalculatorContent: View {
             // Report tab
             ReportContent(
                 reportRows: reportRows, compartmentNames: compartmentNames,
-                units: units, isCompact: isCompact
+                words: words, isCompact: isCompact
             )
             .tabItem { Label(L.Calc.report, systemImage: "tablecells") }
             .tag(CalculatorFeature.CalcView.report)

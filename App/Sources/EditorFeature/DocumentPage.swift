@@ -18,6 +18,8 @@ struct EditorDocumentPage: View {
     var showKValues: Binding<Bool>
     let lingo: FieldLingo
     let units: WorkingUnits
+    let words: FieldWords
+    let newVariantName: String
     var nuclideBindings: [NuclideEditBinding]
     let validationIssues: [CompartmentalModel.ValidationIssue]
     /// Each issue's text, in step with `validationIssues`, written where the view state is made.
@@ -95,10 +97,7 @@ struct EditorDocumentPage: View {
             }
             .padding(.bottom, 8)
 
-            Button {
-                let name = String(localized: L.Resource.Editor.variantNumber(variants.count + 1))
-                onAddVariant(name)
-            } label: {
+            Button { onAddVariant(newVariantName) } label: {
                 Label(L.Editor.addVariant, systemImage: "plus.circle")
                     .font(TypeToken.bodyStrong)
                     .foregroundStyle(Color(.accent, scheme: colorScheme))
@@ -139,7 +138,7 @@ struct EditorDocumentPage: View {
                         nuclideEditorRow(nb)
                     }
                     if nuclideBindings.isEmpty {
-                        Text(L.Editor.noSubstances(L.domainString(lingo.substancesLabel)))
+                        Text(L.Editor.noSubstances(words.substances))
                             .font(.caption).foregroundStyle(.inkMuted)
                             .padding(12).frame(maxWidth: .infinity)
                     }
@@ -148,7 +147,7 @@ struct EditorDocumentPage: View {
             .padding(.bottom, 8)
 
             Button { onAddNuclide() } label: {
-                Label(L.Editor.add(L.domainString(lingo.substanceName)), systemImage: "plus.circle")
+                Label(L.Editor.add(words.substance), systemImage: "plus.circle")
                     .font(TypeToken.bodyStrong)
                     .foregroundStyle(Color(.accent, scheme: colorScheme))
             }

@@ -6,6 +6,7 @@
 import AppDomain
 import DataStructure // DataDecoderFactory, DataDecoder, Convert
 import Foundation // DecodingError
+import Localization
 import Parser     // IpenXmlModel
 
 // MARK: - Public factories
@@ -24,7 +25,8 @@ public extension HomeModule.Environment {
             newId:       { mockID },
             seedId:      { _ in mockID },
             formatDouble: { v, dp in String(format: "%.\(dp)f", v) },
-            formatInteger: { String($0) }
+            formatInteger: { String($0) },
+            localized: L.localizer(Locale(identifier: "en"))
         )
     }
 
@@ -39,7 +41,8 @@ public extension HomeModule.Environment {
             newId:       { mockID },
             seedId:      { _ in mockID },
             formatDouble: { v, dp in String(format: "%.\(dp)f", v) },
-            formatInteger: { String($0) }
+            formatInteger: { String($0) },
+            localized: L.localizer(Locale(identifier: "en"))
         )
     }
 
@@ -50,7 +53,8 @@ public extension HomeModule.Environment {
             newId:       { mockID },
             seedId:      { _ in mockID },
             formatDouble: { v, dp in String(format: "%.\(dp)f", v) },
-            formatInteger: { String($0) }
+            formatInteger: { String($0) },
+            localized: L.localizer(Locale(identifier: "en"))
         )
     }
 }

@@ -79,6 +79,21 @@ struct HomeFeatureBehaviorTests {
         #expect(s.state.documents.loaded?.last == .validation)
     }
 
+    @Test func newDocumentWithoutANameIsNamedInTheInjectedLanguage() async {
+        var environment = mockEnv
+        environment.localized = { "<" + $0.key + ">" }
+        let s = store(env: environment)
+        s.dispatch(.newDocument(field: .generic, name: "  ")) { _ in }
+        await s.runEffects()
+        s.receive(HomeFeature.Action.prism.newDocumentReady) { newDoc, state in
+            state.isCreationSheetOpen = false
+            state.documents = .loaded([newDoc])
+        }
+        await s.runEffects()
+        s.receive(HomeFeature.Action.prism.edit) { _, _ in }
+        #expect(s.state.documents.loaded?.first?.name == "<Untitled>")
+    }
+
     @Test func newDocumentFromIdleInitializesWithEmpty() async {
         let s = store()
         s.dispatch(.newDocument(field: .generic, name: "Untitled")) { _ in }

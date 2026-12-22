@@ -3,6 +3,7 @@ import Core // JSONDecoder: DataDecoderFactory
 import ReactiveConcurrency
 import DataStructure
 import Foundation
+import Localization
 import Parser
 import Solver
 import XMLCoder
@@ -23,8 +24,8 @@ extension World {
     }
     #endif
 
-    /// Every number the app writes or reads goes through a function made here from `locale`; nothing below the
-    /// world holds it.
+    /// Every number the app writes or reads, and every text its effects and projections make, goes through a
+    /// function made here from `locale`; nothing below the world holds it.
     static func real(deviceTraits: @escaping @Sendable () -> Publisher<DeviceTraits, Never>, locale: Locale) -> Self {
         let encoder = JSONEncoder()
         encoder.outputFormatting = [.prettyPrinted, .sortedKeys]
@@ -46,6 +47,7 @@ extension World {
             formatScientific: localeFormatScientific(locale),
             formatInteger: { $0.formatted(.number.locale(locale)) },
             formatSignificant: { $0.formatted(.number.precision(.significantDigits(1 ... 4)).locale(locale)) },
+            localized:    L.localizer(locale),
             deviceTraits: deviceTraits,
             solver:       { plan, model in Solver.solve(plan: plan, model: model).map { $0.mapError { $0 as Error } }.eraseToThrowingPublisher() },
             saveDocument: { doc in
@@ -70,7 +72,7 @@ extension World {
                             docs.append(doc)
                         }
                     }
-                    return docs.sorted { $0.name.localizedCompare($1.name) == .orderedAscending }
+                    return docs.sorted { $0.name.compare($1.name, locale: locale) == .orderedAscending }
                 }
                 .mapError { PersistenceError.fileSystemFailed($0.localizedDescription) }
             },

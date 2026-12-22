@@ -5,6 +5,7 @@ let package = Package(
     name: "BiokineticsDosimetryApp",
     platforms: [.iOS(.v26), .macOS(.v26)],
     products: [
+        .library(name: "Localization",       targets: ["Localization"]),
         .library(name: "AppDomain",          targets: ["AppDomain"]),
         .library(name: "HomeFeature",        targets: ["HomeFeature"]),
         .library(name: "EditorFeature",      targets: ["EditorFeature"]),
@@ -117,6 +118,7 @@ let package = Package(
             name: "EditorFeatureTests",
             dependencies: [
                 "EditorFeature",
+                "Localization",
                 "AppDomain",
                 .product(name: "FP",                   package: "FP"),
                 .product(name: "SwiftRex",             package: "SwiftRex"),
@@ -139,6 +141,7 @@ let package = Package(
             name: "AppCoreTests",
             dependencies: [
                 "AppCore",
+                "Localization",
                 "AppDomain",
                 "HomeFeature",
                 "EditorFeature",

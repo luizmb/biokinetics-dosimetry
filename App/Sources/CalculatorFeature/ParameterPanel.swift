@@ -44,6 +44,7 @@ struct ParameterContent: View {
 
     // Read-only display state.
     let units: WorkingUnits
+    let words: FieldWords
     let variants:     [String]
     let solver:       SolverMethod
     let isCalculating: Bool
@@ -122,28 +123,28 @@ struct ParameterContent: View {
                         .padding(.bottom, 18)
                     }
 
-                    SectionLabel(L.Calc.duration(L.domainString(units.time.symbol))).padding(.horizontal, 18)
+                    SectionLabel(L.Calc.duration(words.time)).padding(.horizontal, 18)
                     StepperJump(
                         value: paramBindings.duration,
                         coarse: 20,
                         format: { [durationText] _ in Text(verbatim: durationText) },
-                        decreaseLabel: { [durationStepTexts, unit = L.domainString(units.time.symbol)] in
+                        decreaseLabel: { [durationStepTexts, unit = words.time] in
                             Text(L.Calc.minus(durationStepTexts[$0] ?? "", unit))
                         },
-                        increaseLabel: { [durationStepTexts, unit = L.domainString(units.time.symbol)] in
+                        increaseLabel: { [durationStepTexts, unit = words.time] in
                             Text(L.Calc.plus(durationStepTexts[$0] ?? "", unit))
                         }
                     )
                     .padding(.horizontal, 18)
                     .padding(.bottom, 18)
 
-                    SectionLabel(L.Calc.reportEvery(L.domainString(units.time.symbol))).padding(.horizontal, 18)
+                    SectionLabel(L.Calc.reportEvery(words.time)).padding(.horizontal, 18)
                     FieldText("", text: paramBindings.stepSizeText, keyboard: .decimal, isMonospaced: true) { paramBindings.onCommitField(.reportEvery) }
                         .padding(.horizontal, 18)
                         .padding(.bottom, 18)
 
                     if case .rungeKutta4 = solver {
-                        SectionLabel(L.Calc.integrationStep(L.domainString(units.time.symbol))).padding(.horizontal, 18)
+                        SectionLabel(L.Calc.integrationStep(words.time)).padding(.horizontal, 18)
                         FieldText("", text: paramBindings.integrationStepText, keyboard: .decimal, isMonospaced: true) { paramBindings.onCommitField(.integrationStep) }
                             .padding(.horizontal, 18)
                         fieldNote(hints.integrationStepHint, tone: hints.integrationStepIsUnstable ? .red : nil)
@@ -169,7 +170,7 @@ struct ParameterContent: View {
                         )
                         .padding(.horizontal, 18)
                         if case .manual = budget.wrappedValue {
-                            SectionLabel(L.Calc.maxSteps(L.domainString(units.time.symbol))).padding(.horizontal, 18).padding(.top, 12)
+                            SectionLabel(L.Calc.maxSteps(words.time)).padding(.horizontal, 18).padding(.top, 12)
                             FieldText("", text: paramBindings.manualStepsText, keyboard: .integer, isMonospaced: true) { paramBindings.onCommitField(.manualSteps) }
                                 .padding(.horizontal, 18)
                         }
@@ -236,7 +237,7 @@ struct ParameterContent: View {
 struct ReportContent: View {
     let reportRows: [CalculatorFeature.ReportRow]
     let compartmentNames: [String]
-    let units: WorkingUnits
+    let words: FieldWords
     let isCompact: Bool
 
 
@@ -273,7 +274,7 @@ struct ReportContent: View {
                         } header: {
                             VStack(spacing: 0) {
                                 HStack(spacing: 0) {
-                                    timeHeaderCell(L.Common.time(L.domainString(units.time.symbol)))
+                                    timeHeaderCell(L.Common.time(words.time))
                                     ForEach(Array(compartmentNames.enumerated()), id: \.0) { _, name in headerCell(name) }
                                 }
                                 Hairline()
