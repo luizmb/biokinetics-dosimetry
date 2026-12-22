@@ -69,8 +69,8 @@ jobs:
       # The snapshot suites themselves are skipped here: they are pixel comparisons, and a
       # simulator does not rasterise identically across CPU architectures. The references
       # in this repo were recorded on an x86_64 host while these runners are arm64, so
-      # every image differs on antialiasing alone. See `snapshotsAreComparable` in the
-      # TestFeatureShim files. This step therefore verifies that the iOS code compiles and
+      # every image differs on antialiasing alone. See `snapshotsAreComparable` in
+      # App/SnapshotTests. This step therefore verifies that the iOS code compiles and
       # behaves, not that it renders. The artifact upload below is kept so that any test
       # failure here is diagnosable rather than a wall of log.
       - name: xcodebuild test App (iOS-only suites)

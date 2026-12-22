@@ -9,6 +9,9 @@ options:
 packages:
   BiokineticsDosimetryApp:
     path: .
+  SnapshotTesting:
+    url: https://github.com/pointfreeco/swift-snapshot-testing.git
+    from: 1.17.0
 
 targets:
   App:
@@ -33,6 +36,40 @@ targets:
         ENABLE_TESTING_SEARCH_PATHS: YES
         CODE_SIGN_IDENTITY: ""
 
+  # Never shipped: the blank app the snapshot tests draw in.
+  SnapshotHost:
+    type: application
+    platform: iOS
+    sources:
+      - path: SnapshotTests/Host
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: lu.ios.biokinetics.snapshothost
+        SWIFT_VERSION: "6.0"
+        TARGETED_DEVICE_FAMILY: "1,2"
+        GENERATE_INFOPLIST_FILE: YES
+        INFOPLIST_KEY_UIApplicationSceneManifest_Generation: YES
+        INFOPLIST_KEY_UILaunchScreen_Generation: YES
+        SKIP_INSTALL: YES
+
+  SnapshotTests:
+    type: bundle.unit-test
+    platform: iOS
+    sources:
+      - path: SnapshotTests
+        excludes: [Host, "**/__Snapshots__"]
+      - path: Tests/EditorFeatureTests/TestEnvironment.swift
+    dependencies:
+      - target: SnapshotHost
+      - package: BiokineticsDosimetryApp
+        products: [AppDomain, HomeFeature, EditorFeature, CalculatorFeature]
+      - package: SnapshotTesting
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: lu.ios.biokinetics.snapshottests
+        SWIFT_VERSION: "6.0"
+        GENERATE_INFOPLIST_FILE: YES
+
 schemes:
   App:
     build:
@@ -44,3 +81,4 @@ schemes:
         - package: BiokineticsDosimetryApp/EditorFeatureTests
         - package: BiokineticsDosimetryApp/CalculatorFeatureTests
         - package: BiokineticsDosimetryApp/AppCoreTests
+        - SnapshotTests
