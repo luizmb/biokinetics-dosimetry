@@ -66,13 +66,10 @@ jobs:
       # test` above runs on macOS and compiles them straight out, so without this they can
       # (and did) stop compiling for months without CI noticing.
       #
-      # The snapshot suites themselves are skipped here: they are pixel comparisons, and a
-      # simulator does not rasterise identically across CPU architectures. The references
-      # in this repo were recorded on an x86_64 host while these runners are arm64, so
-      # every image differs on antialiasing alone. See `snapshotsAreComparable` in
-      # App/SnapshotTests. This step therefore verifies that the iOS code compiles and
-      # behaves, not that it renders. The artifact upload below is kept so that any test
-      # failure here is diagnosable rather than a wall of log.
+      # The snapshot suites are skipped here: their references come from an Intel Mac, and these
+      # runners are arm64, where every image differs. The `snapshots` job below compares them. The
+      # artifact upload below is kept so that any test failure here is diagnosable rather than a
+      # wall of log.
       - name: xcodebuild test App (iOS-only suites)
         # TEST_RUNNER_ prefix, not a bare CI=true: these tests run inside the simulator, and
         # xcodebuild does not hand the host environment to that process. It forwards exactly
@@ -96,4 +93,44 @@ jobs:
         with:
           name: ios-test-results
           path: TestResults.xcresult
+          retention-days: 7
+
+  # The references are recorded on an Intel Mac, so they are compared on one, with the same Xcode and
+  # iOS: text and glass come out differently on arm64. Only the snapshots run here; the job above
+  # does everything else.
+  snapshots:
+    name: Snapshots (Intel)
+    runs-on: macos-26-intel
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Select Xcode
+        run: sudo xcode-select -s /Applications/Xcode_26.5.app
+
+      - name: Install XcodeGen
+        run: brew install xcodegen
+
+      - name: xcodegen generate
+        run: cd App && xcodegen generate 2>&1
+
+      - name: xcodebuild test SnapshotTests
+        run: |
+          xcodebuild test \
+            -project App/BiokineticsDosimetry.xcodeproj \
+            -scheme App \
+            -only-testing:SnapshotTests \
+            -destination 'platform=iOS Simulator,name=iPhone 17 Pro Max,OS=26.5' \
+            -resultBundlePath Snapshots.xcresult \
+            -skipMacroValidation -skipPackagePluginValidation \
+            CODE_SIGNING_ALLOWED=NO \
+            2>&1
+
+      # Holds the reference, the new image and their difference for each snapshot that failed.
+      - name: Upload snapshot results
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: snapshot-results
+          path: Snapshots.xcresult
           retention-days: 7
