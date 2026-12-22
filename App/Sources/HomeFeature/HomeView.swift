@@ -336,19 +336,20 @@ private struct HomeListRow: View {
                 Hairline(.vertical).frame(height: 26)
                 actionBtn(L.Calc.calculate, systemImage: "waveform.path.ecg", accent: true,  action: onCalculate)
                 Hairline(.vertical).frame(height: 26)
-                actionBtn(nil,          systemImage: "doc.on.doc",        accent: false, action: onDuplicate)
+                actionBtn(L.Common.duplicate, systemImage: "doc.on.doc", iconOnly: true, accent: false, action: onDuplicate)
                     .frame(width: 52)
                 Hairline(.vertical).frame(height: 26)
-                actionBtn(nil,          systemImage: "trash",             accent: false, danger: true, action: onDelete)
+                actionBtn(L.Common.delete, systemImage: "trash", iconOnly: true, accent: false, danger: true, action: onDelete)
                     .frame(width: 52)
             }
         }
     }
 
-    /// - Parameter label: `nil` for an icon alone (the delete button, which VoiceOver names).
+    /// - Parameter label: what the button does: written next to the icon, or only read by VoiceOver for an icon alone.
     private func actionBtn(
-        _ label: LocalizedStringKey?,
+        _ label: LocalizedStringKey,
         systemImage: String,
+        iconOnly: Bool = false,
         accent: Bool,
         danger: Bool = false,
         action: @escaping () -> Void
@@ -357,17 +358,17 @@ private struct HomeListRow: View {
             HStack(spacing: 7) {
                 Image(systemName: systemImage)
                     .font(TypeToken.detail.weight(.medium))
-                if let label { Text(label).font(TypeToken.bodyStrong).lineLimit(1).minimumScaleFactor(0.8) }
+                if !iconOnly { Text(label).font(TypeToken.bodyStrong).lineLimit(1).minimumScaleFactor(0.8) }
             }
             .foregroundStyle(danger
                              ? Color(.danger, scheme: colorScheme)
                              : Color(.accent, scheme: colorScheme))
-            .frame(maxWidth: label == nil ? nil : .infinity)
+            .frame(maxWidth: iconOnly ? nil : .infinity)
             .frame(height: 46)
             .contentShape(Rectangle())
         }
         .buttonStyle(PlainButtonStyle())
-        .accessibilityLabel(Text(label ?? L.Common.delete))
+        .accessibilityLabel(Text(label))
     }
 
     private func countStat(systemImage: String, n: String) -> some View {
@@ -439,27 +440,28 @@ private struct HomeModelCard: View {
                     Hairline(.vertical).frame(height: 26)
                     gridActionBtn(L.Calc.calculate, systemImage: "waveform.path.ecg", action: onCalculate)
                     Hairline(.vertical).frame(height: 26)
-                    gridActionBtn(nil,          systemImage: "doc.on.doc",         action: onDuplicate)
+                    gridActionBtn(L.Common.duplicate, systemImage: "doc.on.doc", iconOnly: true, action: onDuplicate)
                         .frame(width: 48)
                     Hairline(.vertical).frame(height: 26)
-                    gridActionBtn(nil,          systemImage: "trash", danger: true, action: onDelete)
+                    gridActionBtn(L.Common.delete, systemImage: "trash", iconOnly: true, danger: true, action: onDelete)
                         .frame(width: 48)
                 }
             }
         }
     }
 
-    /// - Parameter label: `nil` for an icon alone (the delete button, which VoiceOver names).
+    /// - Parameter label: what the button does: written next to the icon, or only read by VoiceOver for an icon alone.
     private func gridActionBtn(
-        _ label: LocalizedStringKey?,
+        _ label: LocalizedStringKey,
         systemImage: String,
+        iconOnly: Bool = false,
         danger: Bool = false,
         action: @escaping () -> Void
     ) -> some View {
         Button(action: action) {
             HStack(spacing: 7) {
                 Image(systemName: systemImage).font(TypeToken.detail.weight(.medium))
-                if let label {
+                if !iconOnly {
                     Text(label).font(TypeToken.detail.weight(.semibold))
                         .lineLimit(1)
                         .minimumScaleFactor(0.8)
@@ -468,12 +470,12 @@ private struct HomeModelCard: View {
             .foregroundStyle(danger
                              ? Color(.danger, scheme: colorScheme)
                              : Color(.accent, scheme: colorScheme))
-            .frame(maxWidth: label == nil ? nil : .infinity)
+            .frame(maxWidth: iconOnly ? nil : .infinity)
             .frame(height: 44)
             .contentShape(Rectangle())
         }
         .buttonStyle(PlainButtonStyle())
-        .accessibilityLabel(Text(label ?? L.Common.delete))
+        .accessibilityLabel(Text(label))
     }
 }
 
