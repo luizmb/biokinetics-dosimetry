@@ -1,14 +1,14 @@
-import Core
+import DataStructure
 import Foundation
 
 /// Returns a converter that decodes `Data` into an ``IpenXmlModel``.
 ///
-/// Use `XMLDecoder()` from `XMLCoder` as the factory for IPEN XML files.
+/// Use ``XmlDecoderFactory`` as the factory for IPEN XML files.
 /// Compose with `IpenXmlModel.toCompartmentalModel()` to produce a domain model:
 ///
 /// ```swift
 /// let model = data
-///     |> loadIpenXml(using: XMLDecoder())
+///     |> loadIpenXml(using: XmlDecoderFactory { XMLDecoder() })
 ///     |> map(IpenXmlModel.toCompartmentalModel)
 /// ```
 public func loadIpenXml(

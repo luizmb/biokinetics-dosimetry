@@ -1,13 +1,13 @@
 {
-  "originHash" : "761413b0b7f51d28233fce284a20eaaeaac896e05f8771db881ad3410b0f884c",
+  "originHash" : "d7dd7d5381167e6d8c2b2001f7632e0c21339e494a1a8aa1d5d770fedacbca54",
   "pins" : [
     {
       "identity" : "fp",
       "kind" : "remoteSourceControl",
       "location" : "https://github.com/luizmb/FP.git",
       "state" : {
-        "revision" : "a825632d12443a554c53039f8871d1fc59f687f1",
-        "version" : "3.0.0"
+        "revision" : "9d9f1cb32a1e959888d4b0e46406920b19d5a4bf",
+        "version" : "4.0.0"
       }
     },
     {
@@ -15,8 +15,8 @@
       "kind" : "remoteSourceControl",
       "location" : "https://github.com/luizmb/Hourglass.git",
       "state" : {
-        "revision" : "c122a98281bdd61a1c231c111fe643e49a6eaa9c",
-        "version" : "1.0.1"
+        "revision" : "bb477bd9ae69ba88083cde99a3fe4a7f304961e2",
+        "version" : "1.1.0"
       }
     },
     {
@@ -24,8 +24,8 @@
       "kind" : "remoteSourceControl",
       "location" : "https://github.com/luizmb/NetworkTools.git",
       "state" : {
-        "revision" : "42fcce8f963999628671a2f5499c6049bf5b0196",
-        "version" : "0.9.0"
+        "branch" : "main",
+        "revision" : "bc268e8364a792e13e3882addcec408b66d138a0"
       }
     },
     {
@@ -33,8 +33,8 @@
       "kind" : "remoteSourceControl",
       "location" : "https://github.com/luizmb/ReactiveConcurrency.git",
       "state" : {
-        "revision" : "2afd10d5b4e7d2700589d33047fcfaae66827212",
-        "version" : "2.1.0"
+        "revision" : "824590817c1061a5257d74916f4552852b4c4818",
+        "version" : "3.0.0"
       }
     },
     {
@@ -51,8 +51,8 @@
       "kind" : "remoteSourceControl",
       "location" : "https://github.com/apple/swift-collections.git",
       "state" : {
-        "revision" : "35a1edcb8ebd2bfe251d587f0b69e62af28f508c",
-        "version" : "1.7.3"
+        "revision" : "c423e344e9d88520855da70b8e51c38624895e8b",
+        "version" : "1.7.8"
       }
     },
     {
@@ -69,8 +69,17 @@
       "kind" : "remoteSourceControl",
       "location" : "https://github.com/apple/swift-nio.git",
       "state" : {
-        "revision" : "6db9d9abd92ad7399b8a564cafbb87d3507245fa",
-        "version" : "2.104.0"
+        "revision" : "ba59188d8fe2b3ae302e70d8836c62a0d50fc38d",
+        "version" : "2.106.1"
+      }
+    },
+    {
+      "identity" : "swift-nio-ssl",
+      "kind" : "remoteSourceControl",
+      "location" : "https://github.com/apple/swift-nio-ssl.git",
+      "state" : {
+        "revision" : "9a4d939cb1e6870fcf16a0d447e243b0aaf9aa60",
+        "version" : "2.39.1"
       }
     },
     {
@@ -78,8 +87,8 @@
       "kind" : "remoteSourceControl",
       "location" : "https://github.com/pointfreeco/swift-snapshot-testing.git",
       "state" : {
-        "revision" : "28e5de025e3fd98991791bfbf83023ab3708da03",
-        "version" : "1.19.6"
+        "revision" : "1488390b0735e726564b948bf08b384398bdab5c",
+        "version" : "1.19.7"
       }
     },
     {
@@ -96,8 +105,8 @@
       "kind" : "remoteSourceControl",
       "location" : "https://github.com/apple/swift-system.git",
       "state" : {
-        "revision" : "869129b7bf4ecc57b97d0193ad29690ca2134750",
-        "version" : "1.8.1"
+        "revision" : "97add3185a407c9c2a8b5a09578c49bda2706dba",
+        "version" : "1.9.1"
       }
     },
     {
@@ -105,8 +114,8 @@
       "kind" : "remoteSourceControl",
       "location" : "https://github.com/luizmb/SwiftCalx.git",
       "state" : {
-        "revision" : "b434bcf3ad42d70f661fd86a701feb9d456b2381",
-        "version" : "1.1.1"
+        "revision" : "82c69670794411fda641eaaabadc084a7e58419f",
+        "version" : "2.0.0"
       }
     },
     {
@@ -115,7 +124,7 @@
       "location" : "https://github.com/SwiftRex/SwiftRex.git",
       "state" : {
         "branch" : "main",
-        "revision" : "a67349c9d0b2bca0081f5218d9dcaa9e21c13c8f"
+        "revision" : "3d254d650122d196385b6a56cd67102ad234695a"
       }
     },
     {
@@ -123,8 +132,8 @@
       "kind" : "remoteSourceControl",
       "location" : "https://github.com/luizmb/Vitral.git",
       "state" : {
-        "revision" : "84231cfe2970fb1b7f94170479eeb4d6a4e3c534",
-        "version" : "0.5.0"
+        "revision" : "6304cfb118ab0abe2644da12462b135e46a171cf",
+        "version" : "0.6.0"
       }
     },
     {

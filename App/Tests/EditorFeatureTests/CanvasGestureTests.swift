@@ -91,7 +91,7 @@ struct CanvasGestureTests {
         #expect(store.state.canvasOffset == Point(x: 10, y: -20))
 
         // The committed layout, scaled about the view's centre and moved, lands where the preview puts it.
-        let view = EditorFeature.mapState.runReader(EditorFeature.Environment.test(newId: { UUID(uuidString: "00000000-0000-0000-0000-000000000001")! }))(store.state)
+        let view = EditorFeature.mapState.run(EditorFeature.Environment.test(newId: { UUID(uuidString: "00000000-0000-0000-0000-000000000001")! }))(store.state)
         let committed = EditorFeature.CanvasTransform(offset: store.state.canvasOffset, scale: store.state.canvasScale)
         for c in [Point(x: 450, y: 310), Point(x: 0, y: 0), Point(x: 900, y: 600)] {
             let base = screen(c, committed)

@@ -12,7 +12,7 @@ final class CompartmentalModelLoaderTests: XCTestCase {
         )
         let data = try Data(contentsOf: url)
 
-        let model = try loadIpenXml(using: XMLDecoder())(data).map { $0.toCompartmentalModel() }.get()
+        let model = try loadIpenXml(using: XmlDecoderFactory { XMLDecoder() })(data).map { $0.toCompartmentalModel() }.get()
 
         XCTAssertEqual(model.compartments.count, 19, "Uranium model has 19 compartments")
         XCTAssertEqual(model.compartments.first?.name, "Intermediate Turnover (ST1)")
@@ -40,7 +40,7 @@ final class CompartmentalModelLoaderTests: XCTestCase {
     func testRunsCalculatorOnUraniumWithPlasmaIntake() async throws {
         let url = try XCTUnwrap(Bundle.module.url(forResource: "Uranium", withExtension: "xml"))
         let data = try Data(contentsOf: url)
-        let loaded = try loadIpenXml(using: XMLDecoder())(data).map { $0.toCompartmentalModel() }.get()
+        let loaded = try loadIpenXml(using: XmlDecoderFactory { XMLDecoder() })(data).map { $0.toCompartmentalModel() }.get()
 
         let halfLife = 4.5e9 * 365.0
         let modelWithHL = withHalfLife(halfLife, in: loaded)

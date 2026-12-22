@@ -14,12 +14,12 @@ let package = Package(
     dependencies: [
         .package(name: "biokinetics-dosimetry", path: ".."),
         .package(url: "https://github.com/SwiftRex/SwiftRex.git", branch: "main", traits: ["ReactiveConcurrency"]),
-        .package(url: "https://github.com/luizmb/ReactiveConcurrency.git", from: "2.1.0"),
-        .package(url: "https://github.com/luizmb/FP.git", from: "3.0.0"),
-        .package(url: "https://github.com/luizmb/NetworkTools.git", from: "0.9.0"),
+        .package(url: "https://github.com/luizmb/ReactiveConcurrency.git", from: "3.0.0"),
+        .package(url: "https://github.com/luizmb/FP.git", from: "4.0.0"),
+        .package(url: "https://github.com/luizmb/NetworkTools.git", branch: "main"),
         .package(url: "https://github.com/CoreOffice/XMLCoder.git", from: "0.17.0"),
         .package(url: "https://github.com/pointfreeco/swift-snapshot-testing.git", from: "1.17.0"),
-        .package(url: "https://github.com/luizmb/Vitral.git", from: "0.5.0"),
+        .package(url: "https://github.com/luizmb/Vitral.git", from: "0.6.0"),
     ],
     targets: [
 
@@ -50,7 +50,6 @@ let package = Package(
                 .product(name: "Domain",                package: "biokinetics-dosimetry"),
                 .product(name: "Parser",                package: "biokinetics-dosimetry"),
                 .product(name: "FP",                    package: "FP"),
-                .product(name: "Core",                  package: "NetworkTools"),
                 .product(name: "SwiftRex",              package: "SwiftRex"),
                 .product(name: "SwiftRex.Architecture", package: "SwiftRex"),
                 .product(name: "Vitral",                package: "Vitral"),
@@ -96,6 +95,7 @@ let package = Package(
                 "EditorFeature",
                 "CalculatorFeature",
                 .product(name: "Domain",                package: "biokinetics-dosimetry"),
+                .product(name: "Parser",                package: "biokinetics-dosimetry"),
                 .product(name: "Solver",                package: "biokinetics-dosimetry"),
                 .product(name: "SwiftRex",              package: "SwiftRex"),
                 .product(name: "SwiftRex.SwiftUI",      package: "SwiftRex"),
