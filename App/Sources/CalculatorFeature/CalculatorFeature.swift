@@ -130,7 +130,8 @@ public enum CalculatorFeature {
     public struct Environment: Sendable {
         public var solve:        @Sendable (BiokineticsSimulationPlan, CompartmentalModel) -> Publisher<[[Double]], Error>
         public var formatDouble: @Sendable (Double, Int) -> String
-        public var parseDouble:  @Sendable (String) -> Double?
+        /// Editable numbers: one codec reads and writes them.
+        public var number: NumberCodec
         public var formatScientific: @Sendable (Double, Int) -> String
         public var formatInteger: @Sendable (Int) -> String
         public var formatSignificant: @Sendable (Double) -> String
@@ -138,14 +139,14 @@ public enum CalculatorFeature {
         public init(
             solve:        @escaping @Sendable (BiokineticsSimulationPlan, CompartmentalModel) -> Publisher<[[Double]], Error>,
             formatDouble: @escaping @Sendable (Double, Int) -> String,
-            parseDouble:  @escaping @Sendable (String) -> Double?,
+            number: NumberCodec,
             formatScientific: @escaping @Sendable (Double, Int) -> String,
             formatInteger: @escaping @Sendable (Int) -> String,
             formatSignificant: @escaping @Sendable (Double) -> String
         ) {
             self.solve        = solve
             self.formatDouble = formatDouble
-            self.parseDouble  = parseDouble
+            self.number = number
             self.formatScientific = formatScientific
             self.formatInteger = formatInteger
             self.formatSignificant = formatSignificant
@@ -550,7 +551,7 @@ public enum CalculatorFeature {
                     // The fields' text is written where the world's formatter runs, never in a reducer.
                     switch s {
                     case let .rungeKutta4(h):
-                        return .just(.integrationStepResolved(h, ctx.environment.formatDouble(units.time.iso.get(h), 4)))
+                        return .just(.integrationStepResolved(h, ctx.environment.number.text(of: units.time.iso.get(h))))
                     case let .rungeKutta45(tolerance, _):
                         return .just(.toleranceResolved(tolerance, Self.scientific(tolerance, ctx.environment)))
                     default:
@@ -562,7 +563,7 @@ public enum CalculatorFeature {
             case .setStepSize(let s):
                 .produce { ctx in
                     let v = max(0.001, s)
-                    return .just(.stepSizeResolved(v, ctx.environment.formatDouble(v, 6)))
+                    return .just(.stepSizeResolved(v, ctx.environment.number.measured(in: units.time.iso).text(of: v)))
                 }
             case .setStepSizeText(let text):
                 .produce { ctx in
@@ -570,7 +571,7 @@ public enum CalculatorFeature {
                     // Typed text is never rewritten: on the way to a value the text passes through
                     // "", "0" and "0,", and clamping those wrote "0,001000" back under the cursor.
                     // The value follows only text that reads as one in range.
-                    if let v = ctx.environment.parseDouble(t) ?? Double(t), v >= 0.001 {
+                    if let v = ctx.environment.number.value(of: t), v >= 0.001 {
                         return .just(.stepSizeResolved(units.time.iso.reverseGet(v), t))
                     }
                     return .just(.stepSizeResolved(0, t))
@@ -586,9 +587,8 @@ public enum CalculatorFeature {
             case .setToleranceText(let text):
                 .produce { ctx in
                     let t = text.trimmingCharacters(in: .whitespaces)
-                    // `Double(_:)` reads exponent notation ("1e-13"), which the locale formatter doesn't.
                     // Never rewritten either: "1e-1" on the way to "1e-13" is out of range for a moment.
-                    if let v = ctx.environment.parseDouble(t) ?? Double(t), (1e-14 ... 1e-2).contains(v) {
+                    if let v = ctx.environment.number.value(of: t), (1e-14 ... 1e-2).contains(v) {
                         return .just(.toleranceResolved(v, t))
                     }
                     return .just(.toleranceResolved(0, t))
@@ -603,7 +603,7 @@ public enum CalculatorFeature {
             case .setIntegrationStepText(let text):
                 .produce { ctx in
                     let t = text.trimmingCharacters(in: .whitespaces)
-                    if let v = ctx.environment.parseDouble(t) ?? Double(t), v > 0 {
+                    if let v = ctx.environment.number.value(of: t), v > 0 {
                         return .just(.integrationStepResolved(units.time.iso.reverseGet(v), t))
                     }
                     return .just(.integrationStepResolved(0, t))
@@ -698,25 +698,18 @@ public enum CalculatorFeature {
         let state = context.stateBefore ?? State()
         let units = state.document.field.units
         return .produce { ctx in
-            let format = { (days: Double) in Self.trimmed(ctx.environment.formatDouble(units.time.iso.get(days), 6)) }
+            let format = ctx.environment.number.measured(in: units.time.iso).text(of:)
             let text: String? = switch field {
             case .reportEvery: format(state.stepSize)
             case .integrationStep: if case let .rungeKutta4(h) = state.solver { format(h) } else { nil }
             case .tolerance: if case let .rungeKutta45(tolerance, _) = state.solver { Self.scientific(tolerance, ctx.environment) } else { nil }
             case .manualSteps:
                 if case let .rungeKutta45(_, .manual(cap)) = state.solver {
-                    ctx.environment.formatInteger(Int(units.rate.iso.get(Double(cap)).rounded(.up)))
+                    "\(Int(units.rate.iso.get(Double(cap)).rounded(.up)))"
                 } else { nil }
             }
             return text.map { .just(.fieldFormatted(field, $0)) } ?? .empty
         }
-    }
-
-    /// A locale-formatted number without trailing zeros: "0,500000" → "0,5", "2.000000" → "2".
-    public static func trimmed(_ formatted: String) -> String {
-        guard formatted.contains(where: { $0 == "." || $0 == "," }) else { return formatted }
-        let withoutZeros = formatted.reversed().drop { $0 == "0" }
-        return String(withoutZeros.drop { $0 == "." || $0 == "," }.reversed())
     }
 
     /// "1e-13": tolerances span orders of magnitude, so they're shown by exponent, written by the

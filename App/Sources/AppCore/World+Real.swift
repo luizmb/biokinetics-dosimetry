@@ -17,11 +17,15 @@ extension World {
     /// The live world for the app's one window, made by the scene delegate that made the window: the
     /// screen's traits are that window's.
     @MainActor public static func real(window: UIWindow) -> Self {
-        real(deviceTraits: { traits(of: window) })
+        // The person's locale, read once, here at the boundary. A snapshot, not `autoupdatingCurrent`: that one
+        // changes under whoever holds it, and what's written has to match what's read.
+        real(deviceTraits: { traits(of: window) }, locale: .current)
     }
     #endif
 
-    static func real(deviceTraits: @escaping @Sendable () -> Publisher<DeviceTraits, Never>) -> Self {
+    /// Every number the app writes or reads goes through a function made here from `locale`; nothing below the
+    /// world holds it.
+    static func real(deviceTraits: @escaping @Sendable () -> Publisher<DeviceTraits, Never>, locale: Locale) -> Self {
         let encoder = JSONEncoder()
         encoder.outputFormatting = [.prettyPrinted, .sortedKeys]
         encoder.dateEncodingStrategy = .iso8601
@@ -31,9 +35,6 @@ extension World {
         // randomness), rather than `UUID()` wherever one is needed.
         let generator = GenRunner(seed: nil)
         let ids = Gen<AnyRandomNumberGenerator, UUID>.uuid()
-        // The person's locale, read once here, at the boundary: every number the app writes or
-        // reads goes through a function made from it here, and nothing below the world holds it.
-        let locale = Locale.autoupdatingCurrent
 
         return .init(
             xmlDecoder: XmlDecoderFactory { XMLDecoder() },
@@ -41,7 +42,7 @@ extension World {
             newId:        { generator(ids) },
             seedId:       liveSeedId,
             formatDouble: localeFormatDouble(locale),
-            parseDouble:  localeParseDouble(locale),
+            number:       numberCodec(NumberSymbols(locale: locale)),
             formatScientific: localeFormatScientific(locale),
             formatInteger: { $0.formatted(.number.locale(locale)) },
             formatSignificant: { $0.formatted(.number.precision(.significantDigits(1 ... 4)).locale(locale)) },
@@ -154,15 +155,6 @@ private func localeFormatScientific(_ locale: Locale) -> @Sendable (Double, Int)
         let digits = String(abs(exponent))
         return mantissa.formatted(.number.precision(.fractionLength(places)).locale(locale))
             + "e" + (exponent < 0 ? "-" : "+") + String(repeating: "0", count: max(0, 2 - digits.count)) + digits
-    }
-}
-
-private func localeParseDouble(_ locale: Locale) -> @Sendable (String) -> Double? {
-    { text in
-        let f = NumberFormatter()
-        f.locale = locale
-        f.numberStyle = .decimal
-        return f.number(from: text.trimmingCharacters(in: .whitespaces))?.doubleValue
     }
 }
 

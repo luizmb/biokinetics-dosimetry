@@ -151,7 +151,7 @@ struct CalculatorFeatureBehaviorTests {
         s.receive(CalculatorFeature.Action.prism.integrationStepResolved) { pair, state in
             state.integrationStepText = pair.1
         }
-        #expect(s.state.integrationStepText == env.formatDouble(0.5, 4))
+        #expect(s.state.integrationStepText == "0.5")
     }
 
     @Test func setSolverToRungeKutta45() async {
@@ -315,7 +315,7 @@ struct CalculatorFeatureBehaviorTests {
         s.dispatch(.commitField(.reportEvery)) { _ in }
         await s.runEffects()
         s.receive(CalculatorFeature.Action.prism.fieldFormatted) { pair, state in state.stepSizeText = pair.1 }
-        #expect(s.state.stepSizeText == CalculatorFeature.trimmed(env.formatDouble(0.5, 6)))
+        #expect(s.state.stepSizeText == "0.5")
     }
 
     @Test func toleranceOutOfRangeWhileTypingKeepsTheTextAndTheLastValue() async {
@@ -327,12 +327,6 @@ struct CalculatorFeatureBehaviorTests {
         s.dispatch(.commitField(.tolerance)) { _ in }
         await s.runEffects()
         s.receive(CalculatorFeature.Action.prism.fieldFormatted) { _, state in state.toleranceText = "1e-13" }
-    }
-
-    @Test func trimmedDropsTrailingZerosInAnyLocale() {
-        #expect(CalculatorFeature.trimmed("0,500000") == "0,5")
-        #expect(CalculatorFeature.trimmed("2.000000") == "2")
-        #expect(CalculatorFeature.trimmed("1500") == "1500")
     }
 
     @Test func solverFailuresReadAsAdvice() {

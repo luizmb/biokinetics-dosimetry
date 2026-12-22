@@ -286,7 +286,8 @@ public enum EditorFeature {
         public var formatScientific: @Sendable (Double, Int) -> String
         public var formatInteger: @Sendable (Int) -> String
         public var formatSignificant: @Sendable (Double) -> String
-        public var parseDouble: @Sendable (String) -> Double?
+        /// Editable numbers: one codec reads and writes them.
+        public var number: NumberCodec
 
         public init(
             newId: @escaping @Sendable () -> UUID,
@@ -294,14 +295,14 @@ public enum EditorFeature {
             formatScientific: @escaping @Sendable (Double, Int) -> String,
             formatInteger: @escaping @Sendable (Int) -> String,
             formatSignificant: @escaping @Sendable (Double) -> String,
-            parseDouble: @escaping @Sendable (String) -> Double?
+            number: NumberCodec
         ) {
             self.newId = newId
             self.formatDouble = formatDouble
             self.formatScientific = formatScientific
             self.formatInteger = formatInteger
             self.formatSignificant = formatSignificant
-            self.parseDouble = parseDouble
+            self.number = number
         }
     }
 
@@ -525,7 +526,7 @@ public enum EditorFeature {
                 id: n.id, name: n.name, halfLife: n.halfLife,
                 halfLifeText: env.formatDouble(time(n.halfLife), 2),
                 halfLifeShortText: env.formatDouble(time(n.halfLife), 1),
-                halfLifeInputText: state.numberDrafts[.halfLife(nuclide: n.id)] ?? env.formatDouble(time(n.halfLife), 4),
+                halfLifeInputText: state.numberDrafts[.halfLife(nuclide: n.id)] ?? env.number.measured(in: doc.field.units.time.iso).text(of: n.halfLife),
                 compartmentCount: count, canDelete: canDelete
             )
         }
@@ -544,7 +545,7 @@ public enum EditorFeature {
                 dispose: c.dispose,
                 fraction: c.fraction,
                 fractionText: env.formatDouble(c.fraction, 2),
-                fractionInputText: state.numberDrafts[.fraction(compartment: c.id)] ?? env.formatDouble(c.fraction, 6)
+                fractionInputText: state.numberDrafts[.fraction(compartment: c.id)] ?? env.number.text(of: c.fraction)
             )
         }
         let links = editingModel.connections.enumerated().map { idx, conn -> LinkRow in
@@ -560,7 +561,7 @@ public enum EditorFeature {
                 toTint: doc.visuals[conn.to]?.tint ?? .steel,
                 rate: conn.rate,
                 rateText: env.formatScientific(rate(conn.rate), 2),
-                rateInputText: state.numberDrafts[.rate(link: idx)] ?? trimmed(env.formatDouble(rate(conn.rate), 12)),
+                rateInputText: state.numberDrafts[.rate(link: idx)] ?? env.number.measured(in: doc.field.units.rate.iso).text(of: conn.rate),
                 ordinalText: env.formatInteger(idx + 1)
             )
         }
@@ -1064,8 +1065,8 @@ public enum EditorFeature {
     ) -> Reaction<Action, State, Environment> {
         let units = (context.stateBefore ?? State()).document.field.units
         return .produce { ctx in
-            let value = ctx.environment.parseDouble(text.trimmingCharacters(in: .whitespaces))
-            return .sequence([.numberDrafted(field, text)] + (value.map { [field.update($0, in: units)] } ?? []))
+            let value = field.codec(ctx.environment.number, in: units).value(of: text)
+            return .sequence([.numberDrafted(field, text)] + (value.map { [field.update($0)] } ?? []))
         }
     }
 
@@ -1079,23 +1080,22 @@ extension EditorFeature {
         case fraction(compartment: String)
         case rate(link: Int)
 
-        /// The edit that sets this field's number to `value`, typed in `units`: the document gets
-        /// it in the canonical unit.
-        func update(_ value: Double, in units: WorkingUnits) -> Action {
+        /// This field's text, typed in `units`, as the number the document holds, in the canonical unit.
+        func codec(_ number: NumberCodec, in units: WorkingUnits) -> NumberCodec {
             switch self {
-            case let .halfLife(id): .updateNuclideHalfLife(id: id, halfLife: units.time.iso.reverseGet(value))
+            case .halfLife: number.measured(in: units.time.iso)
+            case .fraction: number
+            case .rate: number.measured(in: units.rate.iso)
+            }
+        }
+
+        /// The edit that sets this field's number to `value`.
+        func update(_ value: Double) -> Action {
+            switch self {
+            case let .halfLife(id): .updateNuclideHalfLife(id: id, halfLife: value)
             case let .fraction(id): .updateCompartmentFraction(id: id, fraction: value)
-            case let .rate(index): .updateLinkRate(index: index, rate: units.rate.iso.reverseGet(value))
+            case let .rate(index): .updateLinkRate(index: index, rate: value)
             }
         }
     }
-}
-
-/// A number as written, without the zeros a fixed number of places leaves at its end:
-/// "0,500000" → "0,5", "2.000000" → "2". Text, not a number: the separator is whichever the
-/// writer used.
-private func trimmed(_ written: String) -> String {
-    guard written.contains(where: { $0 == "." || $0 == "," }) else { return written }
-    let withoutZeros = written.reversed().drop { $0 == "0" }
-    return String(withoutZeros.drop { $0 == "." || $0 == "," }.reversed())
 }

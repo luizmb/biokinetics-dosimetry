@@ -171,14 +171,14 @@ public enum AppScopes: Rig {
         .action(\.editor)
         .state(preview: topmost(StackEntry.prism.editor), set: replacing(StackEntry.prism.editor))
         .environment(fanout(
-            \.newId, \.formatDouble, \.formatScientific, \.formatInteger, \.formatSignificant, \.parseDouble
+            \.newId, \.formatDouble, \.formatScientific, \.formatInteger, \.formatSignificant, \.number
         ) >>> EditorFeature.Environment.init)
 
     public static let calculator = ScopeOf<AppScopes>
         .action(\.calculator)
         .state(preview: topmost(StackEntry.prism.calculator), set: replacing(StackEntry.prism.calculator))
         .environment(fanout(
-            \.solver, \.formatDouble, \.parseDouble, \.formatScientific, \.formatInteger, \.formatSignificant
+            \.solver, \.formatDouble, \.number, \.formatScientific, \.formatInteger, \.formatSignificant
         ) >>> CalculatorFeature.Environment.init)
 }
 
