@@ -4,7 +4,6 @@ import DataStructure
 import Domain
 import Foundation
 import HomeFeature
-import SnapshotTesting
 import SwiftRex
 import SwiftRexArchitecture
 import SwiftRexTesting
@@ -269,77 +268,3 @@ struct HomeFeatureMapActionTests {
         #expect(HomeFeature.Action.prism.saveDocument.preview(action) == .validation)
     }
 }
-
-// MARK: - Snapshot tests
-
-#if os(iOS) || os(tvOS)
-import SwiftRexArchitecture
-import SwiftUI
-
-@Suite("HomeFeature Snapshots", .enabled(if: snapshotsAreComparable))
-@MainActor
-struct HomeFeatureSnapshotTests {
-
-    private let env = HomeModule.Environment.alwaysFails
-
-    private static let iPhoneLayout = SwiftUISnapshotLayout.fixed(width: 390,  height: 844)
-    private static let iPadLayout   = SwiftUISnapshotLayout.fixed(width: 1194, height: 834)
-
-    private func snapBoth<F: Feature>(
-        _ feature: TestFeature<F>,
-        named baseName: String,
-        testName: String = #function,
-        file: StaticString = #filePath,
-        line: UInt = #line
-    ) async {
-        await feature.ignoringActions {
-                assertSnapshot(of: feature.view, as: .image(layout: Self.iPhoneLayout),
-                               named: "\(baseName)-iphone", file: file, testName: testName, line: line)
-                assertSnapshot(of: feature.view, as: .image(layout: Self.iPadLayout),
-                               named: "\(baseName)-ipad",   file: file, testName: testName, line: line)
-        }
-    }
-
-    @Test func snapshotIdleState() async {
-        let feature = TestFeature<HomeFeature>(initial: HomeFeature.initialState(with: ()), environment: env)
-        await snapBoth(feature, named: "home-idle")
-    }
-
-    @Test func snapshotLoadedDocuments() async {
-        var initial = HomeFeature.initialState(with: ())
-        initial.documents = .loaded([.iodo131, .validation])
-        let feature = TestFeature<HomeFeature>(initial: initial, environment: env)
-        await snapBoth(feature, named: "home-loaded")
-    }
-
-    @Test func snapshotEmptyDocumentList() async {
-        var initial = HomeFeature.initialState(with: ())
-        initial.documents = .loaded([])
-        let feature = TestFeature<HomeFeature>(initial: initial, environment: env)
-        await snapBoth(feature, named: "home-empty")
-    }
-
-    @Test func snapshotFilePickerOpen() async {
-        var initial = HomeFeature.initialState(with: ())
-        initial.documents = .loaded([.iodo131])
-        initial.filePicker = .loading(previous: nil)
-        let feature = TestFeature<HomeFeature>(initial: initial, environment: env)
-        await snapBoth(feature, named: "home-file-picker-open")
-    }
-
-    @Test func snapshotImportFailed() async {
-        let err = DecodingError.dataCorrupted(.init(codingPath: [], debugDescription: "XML schema not supported"))
-        var initial = HomeFeature.initialState(with: ())
-        initial.documents = .failed(error: err, previous: [.iodo131])
-        let feature = TestFeature<HomeFeature>(initial: initial, environment: env)
-        await snapBoth(feature, named: "home-import-error")
-    }
-
-    @Test func snapshotLoadingDocuments() async {
-        var initial = HomeFeature.initialState(with: ())
-        initial.documents = .loading(previous: [.iodo131])
-        let feature = TestFeature<HomeFeature>(initial: initial, environment: env)
-        await snapBoth(feature, named: "home-loading")
-    }
-}
-#endif

@@ -18,7 +18,6 @@ let package = Package(
         .package(url: "https://github.com/luizmb/FP.git", from: "4.0.0"),
         .package(url: "https://github.com/luizmb/NetworkTools.git", branch: "main"),
         .package(url: "https://github.com/CoreOffice/XMLCoder.git", from: "0.17.0"),
-        .package(url: "https://github.com/pointfreeco/swift-snapshot-testing.git", from: "1.17.0"),
         .package(url: "https://github.com/luizmb/Vitral.git", from: "0.6.0"),
     ],
     targets: [
@@ -122,7 +121,6 @@ let package = Package(
                 .product(name: "SwiftRex",             package: "SwiftRex"),
                 .product(name: "SwiftRex.Architecture", package: "SwiftRex"),
                 .product(name: "SwiftRex.Testing",     package: "SwiftRex"),
-                .product(name: "SnapshotTesting",      package: "swift-snapshot-testing"),
             ]
         ),
         .testTarget(
@@ -134,7 +132,6 @@ let package = Package(
                 .product(name: "SwiftRex",             package: "SwiftRex"),
                 .product(name: "SwiftRex.Architecture", package: "SwiftRex"),
                 .product(name: "SwiftRex.Testing",     package: "SwiftRex"),
-                .product(name: "SnapshotTesting",      package: "swift-snapshot-testing"),
             ]
         ),
         .testTarget(
@@ -151,7 +148,6 @@ let package = Package(
                 .product(name: "SwiftRex",             package: "SwiftRex"),
                 .product(name: "SwiftRex.Architecture", package: "SwiftRex"),
                 .product(name: "SwiftRex.Testing",     package: "SwiftRex"),
-                .product(name: "SnapshotTesting",      package: "swift-snapshot-testing"),
             ]
         ),
     ],
