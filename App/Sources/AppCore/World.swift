@@ -27,9 +27,9 @@ public struct World: Sendable {
     /// get what their projection makes of them, never by asking.
     public let deviceTraits: @Sendable () -> Publisher<DeviceTraits, Never>
     public let solver: @Sendable (BiokineticsSimulationPlan, CompartmentalModel) -> Publisher<[[Double]], Error>
-    public let saveDocument: @Sendable (ModelDocument) -> Result<Void, PersistenceError>
-    public let loadAllDocuments: @Sendable () -> Result<[ModelDocument], PersistenceError>
-    public let deleteDocument: @Sendable (UUID) -> Result<Void, PersistenceError>
+    public let saveDocument: @Sendable (ModelDocument) -> Publisher<Void, PersistenceError>
+    public let loadAllDocuments: @Sendable () -> Publisher<[ModelDocument], PersistenceError>
+    public let deleteDocument: @Sendable (UUID) -> Publisher<Void, PersistenceError>
 
     public init(
         xmlDecoder:  Sendable & DataDecoderFactory,
@@ -44,9 +44,9 @@ public struct World: Sendable {
         localized: @escaping Localizer,
         deviceTraits: @escaping @Sendable () -> Publisher<DeviceTraits, Never>,
         solver: @escaping @Sendable (BiokineticsSimulationPlan, CompartmentalModel) -> Publisher<[[Double]], Error>,
-        saveDocument: @escaping @Sendable (ModelDocument) -> Result<Void, PersistenceError>,
-        loadAllDocuments: @escaping @Sendable () -> Result<[ModelDocument], PersistenceError>,
-        deleteDocument: @escaping @Sendable (UUID) -> Result<Void, PersistenceError>
+        saveDocument: @escaping @Sendable (ModelDocument) -> Publisher<Void, PersistenceError>,
+        loadAllDocuments: @escaping @Sendable () -> Publisher<[ModelDocument], PersistenceError>,
+        deleteDocument: @escaping @Sendable (UUID) -> Publisher<Void, PersistenceError>
     ) {
         self.xmlDecoder   = xmlDecoder
         self.jsonDecoder  = jsonDecoder

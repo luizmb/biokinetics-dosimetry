@@ -14,7 +14,7 @@ private enum EffectID: Hashable, Sendable {
 
 /// How long the editor must be quiet before its document is written.
 ///
-/// `World.saveDocument` is a synchronous `JSONEncoder` + atomic file write, so writing per keystroke or
+/// `World.saveDocument` encodes the whole document and writes a file, so writing per keystroke or
 /// per drag frame is not affordable. Coalescing collapses a burst into one write; the cost of the
 /// window is that force-quitting inside it loses at most that window's edits.
 private let autosaveQuietPeriod: Duration = .milliseconds(400)

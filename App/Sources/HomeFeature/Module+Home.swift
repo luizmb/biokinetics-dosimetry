@@ -1,3 +1,4 @@
+import ReactiveConcurrency
 import AppDomain
 import Domain
 import FP
@@ -79,9 +80,9 @@ public enum HomeModule {
         public var jsonDecoder:       DataDecoderFactory & Sendable
         public var newId:             @Sendable () -> UUID
         public var seedId:            @Sendable (String) -> UUID
-        public var saveDocument:      @Sendable (ModelDocument) -> Result<Void, PersistenceError>
-        public var loadAllDocuments:  @Sendable () -> Result<[ModelDocument], PersistenceError>
-        public var deleteDocument:    @Sendable (UUID) -> Result<Void, PersistenceError>
+        public var saveDocument:      @Sendable (ModelDocument) -> Publisher<Void, PersistenceError>
+        public var loadAllDocuments:  @Sendable () -> Publisher<[ModelDocument], PersistenceError>
+        public var deleteDocument:    @Sendable (UUID) -> Publisher<Void, PersistenceError>
         /// How the view state projection writes numbers: the world's.
         public var formatDouble:      @Sendable (Double, Int) -> String
         public var formatInteger:     @Sendable (Int) -> String
@@ -93,9 +94,9 @@ public enum HomeModule {
             jsonDecoder:      DataDecoderFactory & Sendable,
             newId:            @escaping @Sendable () -> UUID,
             seedId:           @escaping @Sendable (String) -> UUID,
-            saveDocument:     @escaping @Sendable (ModelDocument) -> Result<Void, PersistenceError>  = { _ in .success(()) },
-            loadAllDocuments: @escaping @Sendable () -> Result<[ModelDocument], PersistenceError>    = { .success([]) },
-            deleteDocument:   @escaping @Sendable (UUID) -> Result<Void, PersistenceError>           = { _ in .success(()) },
+            saveDocument:     @escaping @Sendable (ModelDocument) -> Publisher<Void, PersistenceError>  = { _ in .just(()) },
+            loadAllDocuments: @escaping @Sendable () -> Publisher<[ModelDocument], PersistenceError>    = { .just([]) },
+            deleteDocument:   @escaping @Sendable (UUID) -> Publisher<Void, PersistenceError>           = { _ in .just(()) },
             formatDouble:     @escaping @Sendable (Double, Int) -> String,
             formatInteger:    @escaping @Sendable (Int) -> String,
             localized:        @escaping Localizer

@@ -3,7 +3,9 @@ import Domain
 import FP
 import Foundation
 import Parser
+import ReactiveConcurrency
 import SwiftRex
+import SwiftRexReactiveConcurrency
 import SwiftUI
 import Localization
 import SwiftRexArchitecture
@@ -185,7 +187,7 @@ public enum HomeFeature {
 
             case .loadDocuments:
                 return .produce { ctx in
-                    .just(.loadResult(ctx.environment.loadAllDocuments()))
+                    ctx.environment.loadAllDocuments().asEffect(Action.loadResult)
                 }
 
             case .loadResult(let result):
@@ -212,8 +214,7 @@ public enum HomeFeature {
                         field: field,
                         model: model
                     )
-                    _ = ctx.environment.saveDocument(newDoc)
-                    return .just(.newDocumentReady(newDoc))
+                    return .write(.save(newDoc)) <> .just(.newDocumentReady(newDoc))
                 }
 
             case .newDocumentReady(let newDoc):
@@ -269,10 +270,11 @@ public enum HomeFeature {
                     let previous = state.documents.loadedOrPrevious ?? []
                     state.documents = state.documents.applying(result.map { previous + [$0] })
                 }
-                .produce { ctx in
-                    guard case .success(let doc) = result else { return .empty }
-                    _ = ctx.environment.saveDocument(doc)
-                    return .empty
+                .produce { _ in
+                    switch result {
+                    case let .success(doc): .write(.save(doc))
+                    case .failure: .empty
+                    }
                 }
 
             case .saveDocument(let doc):
@@ -284,10 +286,7 @@ public enum HomeFeature {
                         state.documents = .loaded([doc])
                     }
                 }
-                .produce { ctx in
-                    _ = ctx.environment.saveDocument(doc)
-                    return .empty
-                }
+                .produce { _ in .write(.save(doc)) }
 
             case .duplicateDocument(let id):
                 return duplicateConsequence(id: id, context: context)
@@ -297,10 +296,7 @@ public enum HomeFeature {
                     guard let loaded = state.documents.loaded else { return }
                     state.documents = .loaded(loaded.filter(\.id >>> notEquals(id)))
                 }
-                .produce { ctx in
-                    _ = ctx.environment.deleteDocument(id)
-                    return .empty
-                }
+                .produce { _ in .write(.delete(id)) }
 
             case .insertDocument(let doc):
                 return .reduce { state in
@@ -309,10 +305,7 @@ public enum HomeFeature {
 
             case .seedsReady(let seeds):
                 return .reduce { $0.documents = .loaded(seeds) }
-                    .produce { ctx in
-                        seeds.forEach { _ = ctx.environment.saveDocument($0) }
-                        return .empty
-                    }
+                    .produce { _ in .save(seeds) }
 
             case .restoreSampleModels:
                 // Which samples are missing is decided against the documents as they are when the
@@ -328,15 +321,13 @@ public enum HomeFeature {
                     state.documents = .loaded((state.documents.loadedOrPrevious ?? []) + missing)
                     state.isCreationSheetOpen = false
                 }
-                .produce { ctx in
-                    missing.forEach { _ = ctx.environment.saveDocument($0) }
-                    return .empty
-                }
+                .produce { _ in .save(missing) }
 
             case .edit, .calculate:
                 return .doNothing
             }
         }
+        .supervise { _ in Reader { [.documentWrites($0)] } }
     }
 
     public typealias Content = HomeView
@@ -362,8 +353,7 @@ public enum HomeFeature {
                 variants:    original.variants,
                 visuals:     original.visuals
             )
-            _ = ctx.environment.saveDocument(copy)
-            return .just(.insertDocument(copy))
+            return .write(.save(copy)) <> .just(.insertDocument(copy))
         }
     }
 

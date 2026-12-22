@@ -28,9 +28,9 @@ extension World {
             localized: L.localizer(Locale(identifier: "en")),
             deviceTraits: { .just(.initial) },
             solver:       CalculatorFeature.Environment.alwaysSucceed.solve,
-            saveDocument: { _ in .success(()) },
-            loadAllDocuments: { .success([]) },
-            deleteDocument:   { _ in .success(()) }
+            saveDocument: { _ in .just(()) },
+            loadAllDocuments: { .just([]) },
+            deleteDocument:   { _ in .just(()) }
         )
     }
 
@@ -49,9 +49,9 @@ extension World {
             localized: L.localizer(Locale(identifier: "en")),
             deviceTraits: { .just(.initial) },
             solver:       CalculatorFeature.Environment.alwaysSucceed.solve,
-            saveDocument: { _ in .success(()) },
-            loadAllDocuments: { .success([]) },
-            deleteDocument:   { _ in .success(()) }
+            saveDocument: { _ in .just(()) },
+            loadAllDocuments: { .just([]) },
+            deleteDocument:   { _ in .just(()) }
         )
     }
 }

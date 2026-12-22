@@ -108,38 +108,45 @@ struct HomeFeatureBehaviorTests {
         #expect(s.state.documents.loaded?.first?.name == "Untitled")
     }
 
-    @Test func saveDocumentUpdatesExistingByID() {
+    @Test func saveDocumentUpdatesExistingByID() async {
         var initial = HomeFeature.initialState(with: ())
         let original = ModelDocument.validation
         initial.documents = .loaded([original])
         var updated = original
         updated.name = "Validation Updated"
-        store(initial: initial).dispatch(.saveDocument(updated)) { state in
+        let s = store(initial: initial)
+        s.dispatch(.saveDocument(updated)) { state in
             state.documents = .loaded([updated])
         }
+        await s.runEffects()
     }
 
-    @Test func saveDocumentFromIdleInitializesWithDoc() {
-        store().dispatch(.saveDocument(.validation)) { state in
+    @Test func saveDocumentFromIdleInitializesWithDoc() async {
+        let s = store()
+        s.dispatch(.saveDocument(.validation)) { state in
             state.documents = .loaded([.validation])
         }
+        await s.runEffects()
     }
 
-    @Test func deleteDocumentRemovesByID() {
+    @Test func deleteDocumentRemovesByID() async {
         var initial = HomeFeature.initialState(with: ())
         initial.documents = .loaded([.iodo131, .validation])
-        store(initial: initial).dispatch(.deleteDocument(ModelDocument.validation.id)) { state in
+        let s = store(initial: initial)
+        s.dispatch(.deleteDocument(ModelDocument.validation.id)) { state in
             state.documents = .loaded([.iodo131])
         }
+        await s.runEffects()
     }
 
-    @Test func deleteDocumentNotInListIsNoOp() {
+    @Test func deleteDocumentNotInListIsNoOp() async {
         var initial = HomeFeature.initialState(with: ())
         initial.documents = .loaded([.iodo131])
         let s = store(initial: initial)
         let source = ActionSource(file: #file, function: #function, line: #line)
         s.dispatch(.deleteDocument(ModelDocument.validation.id), source: source)
         #expect(s.state.documents == .loaded([.iodo131]))
+        await s.runEffects()
     }
 
     // MARK: - importXML (synchronous side effects only)
@@ -167,15 +174,17 @@ struct HomeFeatureBehaviorTests {
 
     // MARK: - importResult
 
-    @Test func importResultSuccessAppendsDocumentAndResetsFilePicker() {
+    @Test func importResultSuccessAppendsDocumentAndResetsFilePicker() async {
         var initial = HomeFeature.initialState(with: ())
         initial.documents = .loaded([.iodo131])
         initial.filePicker = .loaded()
         let doc = ModelDocument.validation
-        store(initial: initial).dispatch(.importResult(.success(doc))) { state in
+        let s = store(initial: initial)
+        s.dispatch(.importResult(.success(doc))) { state in
             state.filePicker = .idle
             state.documents = .loaded([.iodo131, doc])
         }
+        await s.runEffects()
     }
 
     @Test func importResultFailureRecordsErrorAndResetsFilePicker() {
@@ -189,12 +198,14 @@ struct HomeFeatureBehaviorTests {
         }
     }
 
-    @Test func importResultSuccessFromIdleInitializesDocuments() {
+    @Test func importResultSuccessFromIdleInitializesDocuments() async {
         let doc = ModelDocument.validation
-        store().dispatch(.importResult(.success(doc))) { state in
+        let s = store()
+        s.dispatch(.importResult(.success(doc))) { state in
             state.filePicker = .idle
             state.documents = .loaded([doc])
         }
+        await s.runEffects()
     }
 }
 
