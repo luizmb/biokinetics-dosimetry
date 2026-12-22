@@ -1,5 +1,6 @@
 import FP
 import Foundation
+import Localization
 import Parser
 import UniformTypeIdentifiers
 
@@ -66,15 +67,18 @@ public struct PDFExportInput: Transferable, Sendable, Equatable {
     public let rows: [(time: Double, values: [Double])]
     /// Set when the run stopped early; printed under the title.
     public let note: String?
+    /// Writes the page's texts when it is drawn. Left out of `==`: it is the same for the whole run of the app.
+    let localized: Localizer
 
     public init(documentName: String, lingo: FieldLingo, units: WorkingUnits,
-                compartmentNames: [String], rows: [(time: Double, values: [Double])], note: String? = nil) {
+                compartmentNames: [String], rows: [(time: Double, values: [Double])], note: String? = nil, localized: @escaping Localizer) {
         self.documentName     = documentName
         self.lingo            = lingo
         self.units            = units
         self.compartmentNames = compartmentNames
         self.rows             = rows
         self.note             = note
+        self.localized        = localized
     }
 
     public static var transferRepresentation: some TransferRepresentation {

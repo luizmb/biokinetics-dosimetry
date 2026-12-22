@@ -24,7 +24,7 @@ extension PDFExportInput {
         drawText(documentName, x: margin, y: &y,
                  font: .systemFont(ofSize: 18, weight: .bold), color: .label)
         y += 4
-        drawText(String(localized: L.Resource.Report.trackedCompartments(L.domainString(lingo.fieldName), compartmentNames.count)),
+        drawText(localized(L.Resource.Report.trackedCompartments(localized(L.Resource.domain(lingo.fieldName)), compartmentNames.count)),
                  x: margin, y: &y, font: .systemFont(ofSize: 10), color: .secondaryLabel)
         if let note {
             y += 2
@@ -41,7 +41,7 @@ extension PDFExportInput {
         // Header
         UIColor.systemGray5.setFill()
         UIBezierPath(rect: CGRect(x: margin, y: y, width: pageW, height: 18)).fill()
-        let headers = [String(localized: L.Resource.Common.time(L.domainString(units.time.symbol)))] + compartmentNames
+        let headers = [localized(L.Resource.Common.time(localized(L.Resource.domain(units.time.symbol))))] + compartmentNames
         for (i, name) in headers.enumerated() {
             let truncated = name.count > 14 ? String(name.prefix(12)) + "…" : name
             drawInRect(truncated, rect: CGRect(x: xForCol(i), y: y, width: wForCol(i), height: 18),
@@ -66,7 +66,7 @@ extension PDFExportInput {
         }
         if rows.count > maxRows {
             y += 6
-            let remaining = String(localized: L.Resource.Report.moreRows(rows.count - maxRows))
+            let remaining = localized(L.Resource.Report.moreRows(rows.count - maxRows))
             remaining.draw(at: CGPoint(x: margin, y: y), withAttributes: [
                 .font: UIFont.italicSystemFont(ofSize: 8), .foregroundColor: UIColor.secondaryLabel
             ])
@@ -77,7 +77,7 @@ extension PDFExportInput {
         let rule = UIBezierPath(); rule.move(to: CGPoint(x: margin, y: bounds.height - 30))
         rule.addLine(to: CGPoint(x: bounds.width - margin, y: bounds.height - 30))
         rule.lineWidth = 0.5; rule.stroke()
-        drawText(String(localized: L.Resource.Report.generatedBy),
+        drawText(localized(L.Resource.Report.generatedBy),
                  x: margin, y: bounds.height - 24,
                  font: .systemFont(ofSize: 8), color: .secondaryLabel)
     }
