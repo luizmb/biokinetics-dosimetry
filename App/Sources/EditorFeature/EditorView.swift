@@ -134,6 +134,8 @@ public struct EditorView: View {
             resolvedBackdrop: viewStore.state.resolvedBackdrop.value,
             lingo: viewStore.state.lingo.value,
             units: viewStore.state.units.value,
+            words: viewStore.state.words.value,
+            newVariantName: viewStore.state.newVariantName,
             halfLife: viewStore.state.halfLife,
             nuclides: viewStore.state.nuclides.value,
             compartments: viewStore.state.compartments.value,
@@ -210,6 +212,8 @@ struct EditorContent: View {
     let resolvedBackdrop: EditorBackdrop
     let lingo: FieldLingo
     let units: WorkingUnits
+    let words: FieldWords
+    let newVariantName: String
     let halfLife: Double
     let nuclides: [EditorFeature.NuclideRow]
     let compartments: [EditorFeature.CompartmentRow]
@@ -364,6 +368,8 @@ struct EditorContent: View {
             showKValues: showKValues,
             lingo: lingo,
             units: units,
+            words: words,
+            newVariantName: newVariantName,
             nuclideBindings: nuclideBindings,
             validationIssues: validationIssues,
             validationIssueTexts: validationIssueTexts,
@@ -405,6 +411,7 @@ struct EditorContent: View {
         EditorInspectorPanel(
             lingo: lingo,
             units: units,
+            words: words,
             nuclides: nuclides,
             compartments: compartments,
             links: links,

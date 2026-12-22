@@ -2,6 +2,7 @@ import AppDomain
 import Domain
 import FP
 import Foundation
+import Localization
 import SwiftRexArchitecture
 import SwiftUI
 
@@ -84,6 +85,8 @@ public enum HomeModule {
         /// How the view state projection writes numbers: the world's.
         public var formatDouble:      @Sendable (Double, Int) -> String
         public var formatInteger:     @Sendable (Int) -> String
+        /// Texts in the reader's language, for effects and the projection: the world's.
+        public var localized:         Localizer
 
         public init(
             xmlDecoder:       DataDecoderFactory & Sendable,
@@ -94,7 +97,8 @@ public enum HomeModule {
             loadAllDocuments: @escaping @Sendable () -> Result<[ModelDocument], PersistenceError>    = { .success([]) },
             deleteDocument:   @escaping @Sendable (UUID) -> Result<Void, PersistenceError>           = { _ in .success(()) },
             formatDouble:     @escaping @Sendable (Double, Int) -> String,
-            formatInteger:    @escaping @Sendable (Int) -> String
+            formatInteger:    @escaping @Sendable (Int) -> String,
+            localized:        @escaping Localizer
         ) {
             self.xmlDecoder       = xmlDecoder
             self.jsonDecoder      = jsonDecoder
@@ -105,6 +109,7 @@ public enum HomeModule {
             self.deleteDocument   = deleteDocument
             self.formatDouble     = formatDouble
             self.formatInteger    = formatInteger
+            self.localized        = localized
         }
     }
 

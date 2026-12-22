@@ -3,6 +3,7 @@ import CalculatorFeature
 import DataStructure
 import Foundation
 import HomeFeature
+import Localization
 
 // MARK: - DEBUG variants
 
@@ -24,6 +25,7 @@ extension World {
             formatScientific: { v, dp in String(format: "%.\(dp)e", v) },
             formatInteger: { String($0) },
             formatSignificant: { String(format: "%.4g", $0) },
+            localized: L.localizer(Locale(identifier: "en")),
             deviceTraits: { .just(.initial) },
             solver:       CalculatorFeature.Environment.alwaysSucceed.solve,
             saveDocument: { _ in .success(()) },
@@ -44,6 +46,7 @@ extension World {
             formatScientific: { v, dp in String(format: "%.\(dp)e", v) },
             formatInteger: { String($0) },
             formatSignificant: { String(format: "%.4g", $0) },
+            localized: L.localizer(Locale(identifier: "en")),
             deviceTraits: { .just(.initial) },
             solver:       CalculatorFeature.Environment.alwaysSucceed.solve,
             saveDocument: { _ in .success(()) },

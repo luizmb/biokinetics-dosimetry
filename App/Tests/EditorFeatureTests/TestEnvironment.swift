@@ -2,6 +2,7 @@ import AppDomain
 import DataStructure
 import EditorFeature
 import Foundation
+import Localization
 
 extension EditorFeature.Environment {
     /// The editor's world for a test: identities from a `Gen` on a seeded generator (the same ids
@@ -19,7 +20,8 @@ extension EditorFeature.Environment {
             formatScientific: { v, dp in String(format: "%.\(dp)e", v) },
             formatInteger: { String($0) },
             formatSignificant: { String(format: "%.4g", $0) },
-            number: numberCodec(NumberSymbols(decimalSeparator: "."))
+            number: numberCodec(NumberSymbols(decimalSeparator: ".")),
+            localized: L.localizer(Locale(identifier: "en"))
         )
     }
 }

@@ -288,6 +288,8 @@ public enum EditorFeature {
         public var formatSignificant: @Sendable (Double) -> String
         /// Editable numbers: one codec reads and writes them.
         public var number: NumberCodec
+        /// Texts in the reader's language, for effects and the projection: the world's.
+        public var localized: Localizer
 
         public init(
             newId: @escaping @Sendable () -> UUID,
@@ -295,7 +297,8 @@ public enum EditorFeature {
             formatScientific: @escaping @Sendable (Double, Int) -> String,
             formatInteger: @escaping @Sendable (Int) -> String,
             formatSignificant: @escaping @Sendable (Double) -> String,
-            number: NumberCodec
+            number: NumberCodec,
+            localized: @escaping Localizer
         ) {
             self.newId = newId
             self.formatDouble = formatDouble
@@ -303,6 +306,7 @@ public enum EditorFeature {
             self.formatInteger = formatInteger
             self.formatSignificant = formatSignificant
             self.number = number
+            self.localized = localized
         }
     }
 
@@ -369,6 +373,9 @@ public enum EditorFeature {
             public var lingo: FieldLingo = ModelField.generic.lingo
             /// The units numbers are shown and typed in: the field's.
             public var units: WorkingUnits = ModelField.generic.units
+            public var words: FieldWords
+            /// The name the next variant gets.
+            public var newVariantName: String
             /// Shortcut for the primary nuclide's half-life; kept for the toolbar badge.
             public var halfLife: Double = 0
             public var nuclides: [NuclideRow] = []
@@ -580,6 +587,8 @@ public enum EditorFeature {
             resolvedBackdrop: doc.resolvedBackdrop,
             lingo: doc.field.lingo,
             units: doc.field.units,
+            words: FieldWords(doc.field, env.localized),
+            newVariantName: env.localized(L.Resource.Editor.variantNumber(doc.variants.count + 1)),
             halfLife: doc.halfLife,
             nuclides: nuclides,
             compartments: compartments,
@@ -743,10 +752,9 @@ public enum EditorFeature {
                 }
 
             case .addNuclide:
-                // Named in an effect: the reader's language is read here, never in a reducer.
                 .produce { [field = (context.stateBefore ?? State()).document.field] ctx in .just(.addNuclideWithId(
                     ctx.environment.newId().uuidString.prefix(8).lowercased().description,
-                    name: String(localized: L.Resource.Editor.newSubstance(L.domainString(field.lingo.substanceName))))) }
+                    name: ctx.environment.localized(L.Resource.Editor.newSubstance(FieldWords(field, ctx.environment.localized).substance)))) }
 
             case .addNuclideWithId(let id, let name):
                 .reduce { state in
@@ -805,7 +813,7 @@ public enum EditorFeature {
                 .produce { [count = (context.stateBefore ?? State()).currentModel.compartments.count] ctx in .just(.addCompartmentWithId(
                     ctx.environment.newId().uuidString.prefix(8).lowercased().description,
                     CompartmentTint.allCases[count % CompartmentTint.allCases.count],
-                    name: String(localized: L.Resource.Editor.newCompartment)
+                    name: ctx.environment.localized(L.Resource.Editor.newCompartment)
                 )) }
 
             case .addCompartmentWithId(let idStr, let tint, let name):

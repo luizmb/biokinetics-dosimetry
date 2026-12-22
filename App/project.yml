@@ -62,7 +62,7 @@ targets:
     dependencies:
       - target: SnapshotHost
       - package: BiokineticsDosimetryApp
-        products: [AppDomain, HomeFeature, EditorFeature, CalculatorFeature]
+        products: [Localization, AppDomain, HomeFeature, EditorFeature, CalculatorFeature]
       - package: SnapshotTesting
     settings:
       base:

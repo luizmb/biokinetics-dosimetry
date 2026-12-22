@@ -135,6 +135,8 @@ public enum CalculatorFeature {
         public var formatScientific: @Sendable (Double, Int) -> String
         public var formatInteger: @Sendable (Int) -> String
         public var formatSignificant: @Sendable (Double) -> String
+        /// Texts in the reader's language, for effects and the projection: the world's.
+        public var localized: Localizer
 
         public init(
             solve:        @escaping @Sendable (BiokineticsSimulationPlan, CompartmentalModel) -> Publisher<[[Double]], Error>,
@@ -142,7 +144,8 @@ public enum CalculatorFeature {
             number: NumberCodec,
             formatScientific: @escaping @Sendable (Double, Int) -> String,
             formatInteger: @escaping @Sendable (Int) -> String,
-            formatSignificant: @escaping @Sendable (Double) -> String
+            formatSignificant: @escaping @Sendable (Double) -> String,
+            localized: @escaping Localizer
         ) {
             self.solve        = solve
             self.formatDouble = formatDouble
@@ -150,6 +153,7 @@ public enum CalculatorFeature {
             self.formatScientific = formatScientific
             self.formatInteger = formatInteger
             self.formatSignificant = formatSignificant
+            self.localized = localized
         }
     }
 
@@ -189,6 +193,7 @@ public enum CalculatorFeature {
             public var lingo: FieldLingo = ModelField.generic.lingo
             /// The units every time and rate below is in: the field's.
             public var units: WorkingUnits = ModelField.generic.units
+            public var words: FieldWords
             public var halfLife: Double = 0
             public var compartmentNames: [String] = []
             /// Sorted variant keys available for this document (empty = no variants).
@@ -351,7 +356,7 @@ public enum CalculatorFeature {
         } else { nil }
         let stoppedAt: Double? = ((state.results?.isEmpty == false) ? state.solveFailure?.stoppedAtDay : nil).map(time)
         let partialNote: String? = stoppedAt.map {
-            String(localized: L.Resource.Calc.partialRun(env.formatDouble($0, 1), env.formatDouble(Double(duration), 0), unit))
+            env.localized(L.Resource.Calc.partialRun(env.formatDouble($0, 1), env.formatDouble(Double(duration), 0), unit))
         }
         let neededSteps = Int(rate(limits.rk45StepsPerDay).rounded(.up))
         let stepBudgetHint: LocalizedStringResource? = if case .rungeKutta45 = state.solver {
@@ -399,6 +404,7 @@ public enum CalculatorFeature {
             documentName: doc.name,
             lingo: doc.field.lingo,
             units: units,
+            words: FieldWords(doc.field, env.localized),
             halfLife: doc.halfLife,
             compartmentNames: compartments.map(\.name),
             variants: doc.variants.keys.sorted(),
@@ -445,7 +451,7 @@ public enum CalculatorFeature {
                 documentName: doc.name, lingo: doc.field.lingo, units: units,
                 compartmentNames: compartments.map(\.name),
                 rows: reportRows.map { ($0.time, $0.values) },
-                note: partialNote
+                note: partialNote, localized: env.localized
             ),
             colorScheme: state.traits.isDark ? .dark : .light,
             isCompact: state.traits.isCompactWidth,

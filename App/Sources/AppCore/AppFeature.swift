@@ -164,21 +164,21 @@ public enum AppScopes: Rig {
         .state(\.home)
         .environment(fanout(
             \.xmlDecoder, \.jsonDecoder, \.newId, \.seedId,
-            \.saveDocument, \.loadAllDocuments, \.deleteDocument, \.formatDouble, \.formatInteger
+            \.saveDocument, \.loadAllDocuments, \.deleteDocument, \.formatDouble, \.formatInteger, \.localized
         ) >>> HomeModule.Environment.init)
 
     public static let editor = ScopeOf<AppScopes>
         .action(\.editor)
         .state(preview: topmost(StackEntry.prism.editor), set: replacing(StackEntry.prism.editor))
         .environment(fanout(
-            \.newId, \.formatDouble, \.formatScientific, \.formatInteger, \.formatSignificant, \.number
+            \.newId, \.formatDouble, \.formatScientific, \.formatInteger, \.formatSignificant, \.number, \.localized
         ) >>> EditorFeature.Environment.init)
 
     public static let calculator = ScopeOf<AppScopes>
         .action(\.calculator)
         .state(preview: topmost(StackEntry.prism.calculator), set: replacing(StackEntry.prism.calculator))
         .environment(fanout(
-            \.solver, \.formatDouble, \.number, \.formatScientific, \.formatInteger, \.formatSignificant
+            \.solver, \.formatDouble, \.number, \.formatScientific, \.formatInteger, \.formatSignificant, \.localized
         ) >>> CalculatorFeature.Environment.init)
 }
 

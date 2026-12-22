@@ -4,6 +4,7 @@ import DataStructure
 import ReactiveConcurrency
 import Domain
 import Foundation
+import Localization
 
 // MARK: - World
 
@@ -21,6 +22,7 @@ public struct World: Sendable {
     public let formatScientific: @Sendable (Double, Int) -> String  // (value, mantissa decimals) — 1.23e-05
     public let formatInteger:    @Sendable (Int) -> String
     public let formatSignificant: @Sendable (Double) -> String      // up to four significant digits
+    public let localized: Localizer                                 // texts in the reader's language
     /// The screen's traits, seeded on subscribe and followed: the app keeps them in state, and views
     /// get what their projection makes of them, never by asking.
     public let deviceTraits: @Sendable () -> Publisher<DeviceTraits, Never>
@@ -39,6 +41,7 @@ public struct World: Sendable {
         formatScientific: @escaping @Sendable (Double, Int) -> String,
         formatInteger: @escaping @Sendable (Int) -> String,
         formatSignificant: @escaping @Sendable (Double) -> String,
+        localized: @escaping Localizer,
         deviceTraits: @escaping @Sendable () -> Publisher<DeviceTraits, Never>,
         solver: @escaping @Sendable (BiokineticsSimulationPlan, CompartmentalModel) -> Publisher<[[Double]], Error>,
         saveDocument: @escaping @Sendable (ModelDocument) -> Result<Void, PersistenceError>,
@@ -54,6 +57,7 @@ public struct World: Sendable {
         self.formatScientific = formatScientific
         self.formatInteger = formatInteger
         self.formatSignificant = formatSignificant
+        self.localized = localized
         self.deviceTraits = deviceTraits
         self.solver       = solver
         self.saveDocument = saveDocument
