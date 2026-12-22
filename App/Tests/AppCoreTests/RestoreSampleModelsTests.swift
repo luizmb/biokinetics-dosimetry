@@ -50,10 +50,10 @@ struct RestoreSampleModelsTests {
 
     @Test func theButtonCountsWhatItWouldRestore() {
         let (state, _, _) = homeAfterDeletesAndEdits()
-        #expect(HomeFeature.mapState.runReader(env)(state).restorableSampleCount == samples.count - 2)
+        #expect(HomeFeature.mapState.run(env)(state).restorableSampleCount == samples.count - 2)
         var complete = state
         complete.documents = .loaded(samples)
-        #expect(HomeFeature.mapState.runReader(env)(complete).restorableSampleCount == 0)
+        #expect(HomeFeature.mapState.run(env)(complete).restorableSampleCount == 0)
     }
 
     @Test func restoringAddsTheMissingKeepsTheEditedAndClosesTheSheet() async {

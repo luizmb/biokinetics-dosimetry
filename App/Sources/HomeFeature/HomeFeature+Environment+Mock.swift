@@ -4,7 +4,7 @@
 /// `DataDecoderFactory` implementations.
 #if DEBUG
 import AppDomain
-import Core       // DataDecoderFactory, DataDecoder, Convert
+import DataStructure // DataDecoderFactory, DataDecoder, Convert
 import Foundation // DecodingError
 import Parser     // IpenXmlModel
 
@@ -78,15 +78,12 @@ private struct AlwaysSucceedsFactory<Model: Decodable & Sendable>: DataDecoderFa
     let model: Model
 
     func dataDecoder<Output: Decodable>(for type: Output.Type) -> DataDecoder<Output> {
-        guard let result = model as? Output else {
-            return Convert { _ in
-                .failure(.dataCorrupted(.init(
-                    codingPath: [],
-                    debugDescription: "AlwaysSucceedsFactory: unexpected decode type '\(type)'"
-                )))
-            }
+        Convert { [model] _ in
+            (model as? Output).map(Result.success) ?? .failure(.dataCorrupted(.init(
+                codingPath: [],
+                debugDescription: "AlwaysSucceedsFactory: unexpected decode type '\(Output.self)'"
+            )))
         }
-        return Convert { _ in .success(result) }
     }
 }
 

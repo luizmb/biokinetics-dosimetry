@@ -1,6 +1,6 @@
 import AppDomain
-import Core
 import CoreFP
+import DataStructure
 import ReactiveConcurrency
 import Domain
 import Foundation

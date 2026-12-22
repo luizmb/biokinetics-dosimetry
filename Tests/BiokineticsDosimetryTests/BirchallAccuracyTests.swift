@@ -68,7 +68,7 @@ struct BirchallAccuracyTests {
 
 func uraniumModel() throws -> CompartmentalModel {
     let url = try #require(Bundle.module.url(forResource: "Uranium", withExtension: "xml"))
-    let loaded = try loadIpenXml(using: XMLDecoder())(Data(contentsOf: url)).map { $0.toCompartmentalModel() }.get()
+    let loaded = try loadIpenXml(using: XmlDecoderFactory { XMLDecoder() })(Data(contentsOf: url)).map { $0.toCompartmentalModel() }.get()
     let halfLife = 1_642_500_000_000.0
     let nuclide = loaded.nuclides.first.map { Nuclide(id: $0.id, name: $0.name, halfLife: halfLife) }
         ?? Nuclide(id: "n0", name: "Imported", halfLife: halfLife)

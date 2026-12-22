@@ -1,9 +1,11 @@
 import AppDomain
+import Core // JSONDecoder: DataDecoderFactory
 import ReactiveConcurrency
 import DataStructure
 import Foundation
+import Parser
 import Solver
-@preconcurrency import XMLCoder
+import XMLCoder
 #if os(iOS)
 import UIKit
 #endif
@@ -34,7 +36,7 @@ extension World {
         let locale = Locale.autoupdatingCurrent
 
         return .init(
-            xmlDecoder:  XMLDecoder(),
+            xmlDecoder: XmlDecoderFactory { XMLDecoder() },
             jsonDecoder: decoder,
             newId:        { generator(ids) },
             seedId:       liveSeedId,

@@ -16,7 +16,7 @@ final class SolverBenchmarks: XCTestCase {
 
         let xmlURL = try XCTUnwrap(Bundle.module.url(forResource: "Uranium", withExtension: "xml"))
         let xmlData = try Data(contentsOf: xmlURL)
-        let loaded = try loadIpenXml(using: XMLDecoder())(xmlData).map { $0.toCompartmentalModel() }.get()
+        let loaded = try loadIpenXml(using: XmlDecoderFactory { XMLDecoder() })(xmlData).map { $0.toCompartmentalModel() }.get()
         let halfLife = 1_642_500_000_000.0
         let nuclide = loaded.nuclides.first.map { Nuclide(id: $0.id, name: $0.name, halfLife: halfLife) }
             ?? Nuclide(id: "n0", name: "Imported", halfLife: halfLife)

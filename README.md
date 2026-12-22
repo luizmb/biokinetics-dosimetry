@@ -165,11 +165,11 @@ let tissueAt10Days   = trajectory[10][1]  // fraction in tissue at t = 10 days
 ### 3. Load a model from XML
 
 ```swift
+import Parser
 import XMLCoder
-import BiokineticsDosimetry
 
 let xmlData = try Data(contentsOf: URL(fileURLWithPath: "Uranium.xml"))
-let model = try loadCompartmentalModel(using: XMLDecoder())(xmlData).get()
+let model = try loadIpenXml(using: XmlDecoderFactory { XMLDecoder() })(xmlData).map { $0.toCompartmentalModel() }.get()
 
 // Set the intake compartment and initial fraction
 let readyModel = model.updatingCompartment(id: "4") {
@@ -323,8 +323,8 @@ Both fixes are applied identically in the Swift library and in `ipen-validator`,
 | Package | Used for |
 |---|---|
 | [SwiftCalx](https://github.com/luizmb/SwiftCalx) | `Matrix`, `Taylor.exponential`, `RungeKutta4`, `RungeKutta45`, `AcceleratedVector` (vDSP) |
-| [FP](https://github.com/luizmb/FP.git) | Functional primitives, lenses (`@Lenses`), `DeferredTask`, `Convert` |
-| [NetworkTools](https://github.com/luizmb/NetworkTools.git) | `DataDecoderFactory` protocol for the XML loader |
+| [FP](https://github.com/luizmb/FP.git) | Functional primitives, lenses (`@Lenses`), `Convert`, `DataDecoderFactory` for the XML loader |
+| [ReactiveConcurrency](https://github.com/luizmb/ReactiveConcurrency.git) | `DeferredTask`, for the solver's asynchronous results |
 | [XMLCoder](https://github.com/CoreOffice/XMLCoder) | XML ↔ `Decodable` bridge |
 
 ---
