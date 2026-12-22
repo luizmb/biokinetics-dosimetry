@@ -4471,60 +4471,6 @@
         }
       }
     },
-    "Could not encode data as UTF-8.": {
-      "comment": "L.Report.encodingFailed",
-      "extractionState": "manual",
-      "localizations": {
-        "en-GB": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Could not encode data as UTF-8."
-          }
-        },
-        "pt-BR": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Não foi possível codificar os dados em UTF-8."
-          }
-        },
-        "es-ES": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "No se pudieron codificar los datos en UTF-8."
-          }
-        },
-        "de-DE": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Die Daten konnten nicht als UTF-8 codiert werden."
-          }
-        },
-        "pl": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Nie udało się zakodować danych w UTF-8."
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Impossible d’encoder les données en UTF-8."
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Impossibile codificare i dati in UTF-8."
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "无法将数据编码为 UTF-8。"
-          }
-        }
-      }
-    },
     "Create": {
       "comment": "L.Common.create",
       "extractionState": "manual",
@@ -12027,60 +11973,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "流出"
-          }
-        }
-      }
-    },
-    "PDF rendering requires UIKit (iOS/macOS).": {
-      "comment": "L.Report.pdfRequiresUIKit",
-      "extractionState": "manual",
-      "localizations": {
-        "en-GB": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "PDF rendering requires UIKit (iOS/macOS)."
-          }
-        },
-        "pt-BR": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "A geração de PDF requer UIKit (iOS/macOS)."
-          }
-        },
-        "es-ES": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "La generación de PDF requiere UIKit (iOS/macOS)."
-          }
-        },
-        "de-DE": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Das Erstellen von PDFs erfordert UIKit (iOS/macOS)."
-          }
-        },
-        "pl": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Tworzenie PDF wymaga UIKit (iOS/macOS)."
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Le rendu PDF nécessite UIKit (iOS/macOS)."
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Il rendering PDF richiede UIKit (iOS/macOS)."
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "生成 PDF 需要 UIKit（iOS/macOS）。"
           }
         }
       }

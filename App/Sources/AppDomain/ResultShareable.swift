@@ -1,4 +1,6 @@
+import FP
 import Foundation
+import Parser
 import UniformTypeIdentifiers
 
 #if canImport(CoreTransferable)
@@ -30,30 +32,27 @@ public struct CSVExportInput: Transferable, Sendable, Equatable {
     }
 
     public static var transferRepresentation: some TransferRepresentation {
-        DataRepresentation(exportedContentType: .commaSeparatedText) { input in
-            var lines: [String] = []
-            let header = (["Time (\(input.units.time.symbol))"] + input.compartmentNames)
-                .map { "\"\($0.replacingOccurrences(of: "\"", with: "\"\""))\"" }
-                .joined(separator: ",")
-            lines.append(header)
-            for row in input.rows {
-                let time   = String(format: "%.6g", row.time)
-                let values = row.values.map { String(format: "%.9e", $0) }
-                lines.append(([time] + values).joined(separator: ","))
-            }
-            guard let data = lines.joined(separator: "\r\n").data(using: .utf8) else {
-                throw CocoaError(.fileWriteUnknown)
-            }
-            return data
-        }
+        DataRepresentation(exportedContentType: .commaSeparatedText) { try $0.csv.get() }
         .suggestedFileName { $0.documentName + ($0.note == nil ? "" : " (partial)") + ".csv" }
     }
 
     public static func == (lhs: Self, rhs: Self) -> Bool {
         lhs.documentName == rhs.documentName &&
+        lhs.lingo == rhs.lingo &&
+        lhs.units == rhs.units &&
         lhs.compartmentNames == rhs.compartmentNames &&
-        lhs.rows.count == rhs.rows.count &&
+        lhs.rows.elementsEqual(rhs.rows, by: ==) &&
         lhs.note == rhs.note
+    }
+}
+
+extension CSVExportInput {
+    /// A header with the time's unit and the compartments' names, then a row for each time. The numbers are written
+    /// with a point whatever the locale, as CSV readers expect.
+    var csv: Result<Data, ParseError<String.Index>> {
+        let header = ["Time (\(units.time.symbol))"] + compartmentNames
+        let cells = rows.map { row in [String(format: "%.6g", row.time)] + row.values.map { String(format: "%.9e", $0) } }
+        return csvTable.print([header] + cells).map { Data($0.utf8) }
     }
 }
 
@@ -87,30 +86,12 @@ public struct PDFExportInput: Transferable, Sendable, Equatable {
 
     public static func == (lhs: Self, rhs: Self) -> Bool {
         lhs.documentName == rhs.documentName &&
+        lhs.lingo == rhs.lingo &&
+        lhs.units == rhs.units &&
         lhs.compartmentNames == rhs.compartmentNames &&
-        lhs.rows.count == rhs.rows.count &&
+        lhs.rows.elementsEqual(rhs.rows, by: ==) &&
         lhs.note == rhs.note
     }
 }
 
 #endif
-
-// MARK: - Input bundle for World-injected generators (kept for direct use)
-
-public struct CalculatorExportData: Sendable {
-    public let documentName: String
-    public let lingo: FieldLingo
-    /// The units `rows` are in: each row's time is in `units.time`.
-    public let units: WorkingUnits
-    public let compartmentNames: [String]
-    public let rows: [(time: Double, values: [Double])]
-
-    public init(documentName: String, lingo: FieldLingo, units: WorkingUnits,
-                compartmentNames: [String], rows: [(time: Double, values: [Double])]) {
-        self.documentName     = documentName
-        self.lingo            = lingo
-        self.units            = units
-        self.compartmentNames = compartmentNames
-        self.rows             = rows
-    }
-}

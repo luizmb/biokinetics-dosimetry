@@ -33,6 +33,7 @@ let package = Package(
             dependencies: [
                 "Localization",
                 .product(name: "Domain",   package: "biokinetics-dosimetry"),
+                .product(name: "Parser",   package: "biokinetics-dosimetry"),
                 .product(name: "FP",       package: "FP"),
                 .product(name: "FPMacros", package: "FP"),
                 .product(name: "Vitral", package: "Vitral"),
