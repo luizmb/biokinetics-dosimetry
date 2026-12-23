@@ -34,7 +34,7 @@ fun ShareResults(store: CalculatorStore) {
     fun share(extension: String, type: String, content: () -> ByteArray?) {
         isOpen = false
         val name = store.state.exportName
-        scope.launch {
+        scope.launch(Dispatchers.Main) {
             withContext(Dispatchers.IO) { content()?.let { context.keepForSharing("$name.$extension", it) } }?.let { context.share(it, type) }
         }
     }

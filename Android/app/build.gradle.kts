@@ -4,7 +4,6 @@ import org.gradle.process.ExecOperations
 plugins {
     alias(libs.plugins.android.application)
     alias(libs.plugins.compose.compiler)
-    alias(libs.plugins.roborazzi)
 }
 
 /** Android's copies of the app's texts, from the one catalogue both apps are translated in. */
@@ -55,6 +54,7 @@ android {
         targetSdk = 36
         versionCode = 11
         versionName = "0.4.0"
+        testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
     androidResources { generateLocaleConfig = true }
     buildTypes {
@@ -86,4 +86,8 @@ dependencies {
     implementation(libs.compose.foundation)
     implementation(libs.compose.material3)
     implementation(libs.activity.compose)
+    androidTestImplementation(platform(libs.compose.bom))
+    androidTestImplementation(libs.compose.test.junit4)
+    androidTestImplementation(libs.androidx.test.runner)
+    androidTestImplementation(libs.junit)
 }

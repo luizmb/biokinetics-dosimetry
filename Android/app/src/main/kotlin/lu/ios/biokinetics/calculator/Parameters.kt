@@ -11,7 +11,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -25,10 +24,8 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import java.util.Optional
@@ -36,11 +33,11 @@ import kotlin.math.abs
 import lu.ios.biokinetics.R
 import lu.ios.biokinetics.shared.CalculatorAction
 import lu.ios.biokinetics.ui.AppIcon
+import lu.ios.biokinetics.ui.NumberField
 import lu.ios.biokinetics.ui.Orange
 import lu.ios.biokinetics.ui.orNull
 import lu.ios.vitral.Banner
 import lu.ios.vitral.BannerStyle
-import lu.ios.vitral.GlassTextField
 import lu.ios.vitral.JumpStepper
 import lu.ios.vitral.PrimaryButton
 import lu.ios.vitral.RadioGroup
@@ -212,7 +209,16 @@ private fun StepBudget(store: CalculatorStore, unit: String) {
         Spacer(Modifier.height(12.dp))
         val label = stringResource(R.string.calc_max_steps, unit)
         SectionLabel(label)
-        NumberInput(label, steps, { store.dispatch(CalculatorAction.typeManualSteps(it)) }, { store.dispatch(CalculatorAction.endManualSteps()) }, KeyboardType.Number)
+        NumberField(
+            label,
+            steps,
+            { store.dispatch(CalculatorAction.typeManualSteps(it)) },
+            { store.dispatch(CalculatorAction.endManualSteps()) },
+            Modifier.fillMaxWidth(),
+            placeholder = "",
+            keyboard = KeyboardType.Number,
+            isMonospaced = true,
+        )
     }
     Note(warning ?: hint, if (warning == null) VitralTheme.colors.inkMuted else Orange)
 }
@@ -234,21 +240,9 @@ private fun NumberSection(
     noteColor: Color = VitralTheme.colors.inkMuted,
 ) = Column {
     SectionLabel(label)
-    NumberInput(label, value, onType, onEnd, keyboard)
+    NumberField(label, value, onType, onEnd, Modifier.fillMaxWidth(), placeholder = "", keyboard = keyboard, isMonospaced = true)
     Note(note, noteColor)
 }
-
-/** A number's field. The shared code reads what is typed and puts back the last good number when the field is left. */
-@Composable
-private fun NumberInput(label: String, value: String, onType: (String) -> Unit, onEnd: () -> Unit, keyboard: KeyboardType) = GlassTextField(
-    value,
-    onType,
-    placeholder = "",
-    Modifier.fillMaxWidth().semantics { contentDescription = label },
-    textStyle = VitralTheme.typography.code,
-    keyboardOptions = KeyboardOptions(keyboardType = keyboard, imeAction = ImeAction.Done, autoCorrectEnabled = false),
-    onEditingEnd = onEnd,
-)
 
 /** A line under a field: what the model allows, or a warning. */
 @Composable

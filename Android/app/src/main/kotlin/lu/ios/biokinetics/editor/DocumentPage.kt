@@ -8,7 +8,6 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
@@ -38,6 +37,7 @@ import lu.ios.biokinetics.shared.Nuclide
 import lu.ios.biokinetics.ui.AppIcon
 import lu.ios.biokinetics.ui.BarButton
 import lu.ios.biokinetics.ui.IssueRow
+import lu.ios.biokinetics.ui.NumberField
 import lu.ios.biokinetics.ui.orNull
 import lu.ios.vitral.Backdrop
 import lu.ios.vitral.ChoiceGrid
@@ -45,6 +45,7 @@ import lu.ios.vitral.GlassPanel
 import lu.ios.vitral.GlassTextField
 import lu.ios.vitral.SwitchRow
 import lu.ios.vitral.Tag
+import lu.ios.vitral.TagColors
 import lu.ios.vitral.VitralTheme
 
 /** The document's own settings: always here, whatever is picked. */
@@ -156,7 +157,7 @@ private fun Backdrops(store: EditorStore) {
                 Alignment.BottomStart,
             ) {
                 Backdrop(backdropStyle(backdrop.id))
-                Tag(Modifier.padding(4.dp)) { Text(backdrop.name, style = VitralTheme.typography.captionSmall, maxLines = 1, overflow = TextOverflow.Ellipsis) }
+                Tag(Modifier.padding(4.dp), TagColors(VitralTheme.colors.selectedSurface, VitralTheme.colors.ink)) { Text(backdrop.name, style = VitralTheme.typography.captionSmall, maxLines = 1, overflow = TextOverflow.Ellipsis) }
             }
         }
     }

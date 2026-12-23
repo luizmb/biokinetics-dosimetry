@@ -15,7 +15,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.selectableGroup
@@ -42,6 +41,7 @@ import lu.ios.biokinetics.shared.EditorAction
 import lu.ios.biokinetics.shared.Transfer
 import lu.ios.biokinetics.shared.TransferDraft
 import lu.ios.biokinetics.ui.AppIcon
+import lu.ios.biokinetics.ui.NumberField
 import lu.ios.biokinetics.ui.Tint
 import lu.ios.biokinetics.ui.orNull
 import lu.ios.vitral.EmptyState

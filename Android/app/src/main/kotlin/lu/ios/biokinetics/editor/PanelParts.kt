@@ -17,7 +17,6 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.Text
@@ -27,17 +26,12 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.semantics.Role
-import androidx.compose.ui.semantics.contentDescription
-import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.text.input.ImeAction
-import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import lu.ios.biokinetics.R
 import lu.ios.biokinetics.ui.AppIcon
 import lu.ios.biokinetics.ui.Tint
 import lu.ios.vitral.GlassPanel
-import lu.ios.vitral.GlassTextField
 import lu.ios.vitral.Hairline
 import lu.ios.vitral.SectionLabel
 import lu.ios.vitral.VitralTheme
@@ -91,24 +85,3 @@ internal fun TintDot(hue: Double, size: Dp) {
     val isDark = VitralTheme.colors.isDark
     Spacer(Modifier.size(size).background(Tint.background(hue, isDark), CircleShape).border(if (size > 30.dp) 1.dp else 0.5.dp, Tint.border(hue, isDark), CircleShape))
 }
-
-/** A number's field. The shared code reads what is typed, and puts the last good number back when the field is left. */
-@Composable
-internal fun NumberField(
-    label: String,
-    value: String,
-    onType: (String) -> Unit,
-    onEnd: () -> Unit,
-    modifier: Modifier = Modifier,
-    isMonospaced: Boolean = false,
-    suffix: (@Composable () -> Unit)? = null,
-) = GlassTextField(
-    value,
-    onType,
-    placeholder = "0",
-    modifier.semantics { contentDescription = label },
-    textStyle = if (isMonospaced) VitralTheme.typography.code else VitralTheme.typography.body,
-    suffix = suffix,
-    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal, imeAction = ImeAction.Done, autoCorrectEnabled = false),
-    onEditingEnd = onEnd,
-)

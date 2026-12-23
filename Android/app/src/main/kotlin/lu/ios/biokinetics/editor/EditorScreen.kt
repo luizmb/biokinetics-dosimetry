@@ -7,6 +7,7 @@ import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.WindowInsetsSides
+import androidx.compose.foundation.layout.add
 import androidx.compose.foundation.layout.asPaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -80,6 +81,8 @@ fun EditorScreen(app: BiokineticsApp, onBack: () -> Unit) {
     val isModelOpen by store.select { it.isModelListOpen }
     val isInspectorOpen by store.select { it.isInspectorOpen }
 
+    val isSheet = layout != "docked" && layout != "floating"
+
     // Graph paper is the canvas's own, sliding with it; any other backdrop sits behind.
     GlassScene({ Backdrop(if (backdrop == "graphPaper") BackdropStyle.Plain else backdropStyle(backdrop)) }, Modifier.fillMaxSize()) {
         Workspace(
@@ -90,15 +93,18 @@ fun EditorScreen(app: BiokineticsApp, onBack: () -> Unit) {
                 else -> WorkspaceMode.Sheet
             },
             exclusive = layout != "docked",
+            // The bar stays over the panels, so what opened one closes it; only a sheet comes up in front of it.
+            windowInsets = if (isSheet) WindowInsets.safeDrawing else WindowInsets.safeDrawing.add(WindowInsets(top = ScreenBarHeight)),
             start = WorkspacePanel(isModelOpen, { store.dispatch(EditorAction.showModelList(it)) }, PanelSizes.Sidebar) { ModelPanel(store) },
             end = WorkspacePanel(isInspectorOpen, { store.dispatch(EditorAction.showInspector(it)) }, PanelSizes.Inspector) { Inspector(store) },
         ) {
             val edges = WindowInsets.safeDrawing.asPaddingValues()
             Box(Modifier.fillMaxSize()) {
                 ModelCanvas(canvas, Modifier.edgeFade(top = edges.calculateTopPadding() + 24.dp, bottom = edges.calculateBottomPadding() + 12.dp))
-                EditorBar(store, onBack)
+                if (isSheet) EditorBar(store, onBack)
             }
         }
+        if (!isSheet) EditorBar(store, onBack)
     }
 }
 

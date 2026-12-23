@@ -29,7 +29,7 @@ fun ModelFilePicker(isOpen: Boolean, dispatch: (HomeAction) -> Unit) {
     val picker = rememberLauncherForActivityResult(OpenDocument()) { uri ->
         isShown = false
         dispatch(HomeAction.closeFilePicker())
-        if (uri != null) scope.launch { resolver.read(uri)?.let { (name, content) -> dispatch(HomeAction.importFile(name, content)) } }
+        if (uri != null) scope.launch(Dispatchers.Main) { resolver.read(uri)?.let { (name, content) -> dispatch(HomeAction.importFile(name, content)) } }
     }
     LaunchedEffect(isOpen) {
         if (isOpen && !isShown) {
