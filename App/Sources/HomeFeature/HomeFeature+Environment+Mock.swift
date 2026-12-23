@@ -67,7 +67,7 @@ private let mockID = UUID(uuid: (0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0x
 private struct AlwaysFailsFactory: DataDecoderFactory, Sendable {
     var error: DecodingError = .dataCorrupted(.init(codingPath: [], debugDescription: "mock failure"))
 
-    func dataDecoder<Output: Decodable>(for type: Output.Type) -> DataDecoder<Output> {
+    func dataDecoder<Output: Decodable & SendableMetatype>(for type: Output.Type) -> DataDecoder<Output> {
         Convert { _ in .failure(error) }
     }
 }
@@ -81,7 +81,7 @@ private struct AlwaysFailsFactory: DataDecoderFactory, Sendable {
 private struct AlwaysSucceedsFactory<Model: Decodable & Sendable>: DataDecoderFactory, Sendable {
     let model: Model
 
-    func dataDecoder<Output: Decodable>(for type: Output.Type) -> DataDecoder<Output> {
+    func dataDecoder<Output: Decodable & SendableMetatype>(for type: Output.Type) -> DataDecoder<Output> {
         Convert { [model] _ in
             (model as? Output).map(Result.success) ?? .failure(.dataCorrupted(.init(
                 codingPath: [],

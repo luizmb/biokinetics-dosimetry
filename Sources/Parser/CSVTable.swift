@@ -24,9 +24,9 @@ private let csvRow = csvCell.separated(by: .literal(","))
 
 private let csvCell = CSVCodec<String>(
     parser: csvQuotedCell <|> csvPlainCell,
-    printer: Printer { cell in
-        Printer<Substring, ParseError<String.Index>, String, String>
-            .write(cell) { $0.append(contentsOf: needsQuotes(cell) ? quoted(cell) : cell) }
+    printer: Printer { cell, output in
+        output.append(contentsOf: needsQuotes(cell) ? quoted(cell) : cell)
+        return .success(cell)
     }
 )
 

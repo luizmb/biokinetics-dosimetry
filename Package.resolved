@@ -1,13 +1,13 @@
 {
-  "originHash" : "fdcc3202f890c0234ead93e5d6641ea8b214447a1251d9df58803e30e735d4b3",
+  "originHash" : "f881bdcb3a2a56625f12c5b251cb4e44e4281b7d829a2b4fec9baa7c77105c15",
   "pins" : [
     {
       "identity" : "fp",
       "kind" : "remoteSourceControl",
       "location" : "https://github.com/luizmb/FP.git",
       "state" : {
-        "revision" : "9d9f1cb32a1e959888d4b0e46406920b19d5a4bf",
-        "version" : "4.0.0"
+        "revision" : "5b44b934eac2ab8547cf47e4ffc68df8eb432947",
+        "version" : "4.1.0"
       }
     },
     {
@@ -24,8 +24,8 @@
       "kind" : "remoteSourceControl",
       "location" : "https://github.com/luizmb/ReactiveConcurrency.git",
       "state" : {
-        "revision" : "824590817c1061a5257d74916f4552852b4c4818",
-        "version" : "3.0.0"
+        "revision" : "177665d4ce3098f0148e08faec70e9a51c8112eb",
+        "version" : "3.1.0"
       }
     },
     {
@@ -42,8 +42,8 @@
       "kind" : "remoteSourceControl",
       "location" : "https://github.com/luizmb/SwiftCalx.git",
       "state" : {
-        "revision" : "82c69670794411fda641eaaabadc084a7e58419f",
-        "version" : "2.0.0"
+        "revision" : "8c5c5b74f5a095025f618435c5e4632ca8b4007e",
+        "version" : "2.1.0"
       }
     },
     {

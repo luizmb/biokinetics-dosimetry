@@ -4699,60 +4699,6 @@
         }
       }
     },
-    "Decoding and conversion tools used for XML, JSON and CSV import.": {
-      "comment": "L.Credits.networktoolsDetail",
-      "extractionState": "manual",
-      "localizations": {
-        "en-GB": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Decoding and conversion tools used for XML, JSON and CSV import."
-          }
-        },
-        "pt-BR": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Ferramentas de decodificação e conversão usadas na importação de XML, JSON e CSV."
-          }
-        },
-        "es-ES": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Herramientas de decodificación y conversión usadas para importar XML, JSON y CSV."
-          }
-        },
-        "de-DE": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Dekodier- und Konvertierungswerkzeuge für den Import von XML, JSON und CSV."
-          }
-        },
-        "pl": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Narzędzia dekodowania i konwersji używane przy imporcie XML, JSON i CSV."
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Outils de décodage et de conversion utilisés pour l’import XML, JSON et CSV."
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Strumenti di decodifica e conversione usati per l’importazione di XML, JSON e CSV."
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "用于导入 XML、JSON 和 CSV 的解码与转换工具。"
-          }
-        }
-      }
-    },
     "Degrad. T½": {
       "comment": "L.Lingo.degradationHalfLife",
       "extractionState": "manual",
