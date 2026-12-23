@@ -105,8 +105,10 @@ jobs:
       fail-fast: false
       matrix:
         include:
+          # The action copies `.resources` folders; Swift 6.4 names them `.bundle`.
           - package: core
             path: .
+            fixtures: ${BUILD_DIR}/*.bundle
           - package: app
             path: App
     steps:
@@ -116,6 +118,7 @@ jobs:
         uses: skiptools/swift-android-action@v2
         with:
           package-path: ${{ matrix.path }}
+          copy-files: ${{ matrix.fixtures }}
           android-api-level: 28
           android-cores: 4
           android-emulator-options: -no-window -noaudio -no-boot-anim -no-snapshot-load

@@ -1,6 +1,14 @@
 // swift-tools-version: 6.3
 import PackageDescription
 
+// SwiftUI components, for the views alone. Vitral's manifest offers them only on a Mac, so elsewhere they can't even be
+// named; and a Mac building for Android must not link them.
+#if canImport(Darwin)
+let vitral: [Target.Dependency] = [.product(name: "Vitral", package: "Vitral", condition: .when(platforms: [.iOS, .macOS]))]
+#else
+let vitral: [Target.Dependency] = []
+#endif
+
 let package = Package(
     name: "BiokineticsDosimetryApp",
     platforms: [.iOS(.v26), .macOS(.v26)],
@@ -36,8 +44,7 @@ let package = Package(
                 .product(name: "Parser",   package: "biokinetics-dosimetry"),
                 .product(name: "FP",       package: "FP"),
                 .product(name: "FPMacros", package: "FP"),
-                .product(name: "Vitral", package: "Vitral", condition: .when(platforms: [.iOS, .macOS])),
-            ]
+            ] + vitral
         ),
 
         // MARK: - Feature targets
@@ -54,8 +61,7 @@ let package = Package(
                 .product(name: "SwiftRex.Architecture", package: "SwiftRex"),
                 .product(name: "SwiftRex.ReactiveConcurrency", package: "SwiftRex"),
                 .product(name: "ReactiveConcurrency",   package: "ReactiveConcurrency"),
-                .product(name: "Vitral", package: "Vitral", condition: .when(platforms: [.iOS, .macOS])),
-            ]
+            ] + vitral
         ),
 
         .target(
@@ -67,8 +73,7 @@ let package = Package(
                 .product(name: "SwiftRex",                package: "SwiftRex"),
                 .product(name: "SwiftRex.Architecture",   package: "SwiftRex"),
                 .product(name: "SwiftRex.ReactiveConcurrency",    package: "SwiftRex"),
-                .product(name: "Vitral", package: "Vitral", condition: .when(platforms: [.iOS, .macOS])),
-            ]
+            ] + vitral
         ),
 
         .target(
@@ -82,8 +87,7 @@ let package = Package(
                 .product(name: "SwiftRex",                package: "SwiftRex"),
                 .product(name: "SwiftRex.Architecture",   package: "SwiftRex"),
                 .product(name: "SwiftRex.ReactiveConcurrency",    package: "SwiftRex"),
-                .product(name: "Vitral", package: "Vitral", condition: .when(platforms: [.iOS, .macOS])),
-            ]
+            ] + vitral
         ),
 
         // MARK: - App core (wires features + navigation + home)
@@ -108,8 +112,7 @@ let package = Package(
                 .product(name: "CoreFPOperators",       package: "FP"),
                 .product(name: "FPMacros",              package: "FP"),
                 .product(name: "XMLCoder",              package: "XMLCoder"),
-                .product(name: "Vitral", package: "Vitral", condition: .when(platforms: [.iOS, .macOS])),
-            ]
+            ] + vitral
         ),
 
         // MARK: - Tests
