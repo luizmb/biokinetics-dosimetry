@@ -139,7 +139,6 @@ jobs:
           java-version: 21
 
       - name: Install Swift for Android
-        id: swift
         uses: skiptools/swift-android-action@v2
         with:
           build-package: false
@@ -153,14 +152,14 @@ jobs:
           git clone --quiet --depth 1 --branch "v$version" https://github.com/luizmb/Vitral.git "$RUNNER_TEMP/Vitral"
 
       - name: Check out the Swift packages
-        run: ${{ steps.swift.outputs.swift-install }}/usr/bin/swift package resolve --package-path Android/swift
+        run: $SWIFT_INSTALLATION/bin/swift package resolve --package-path Android/swift
 
       - name: Settings
         run: |
           mkdir -p ~/.gradle
           {
-            echo "swift.command=${{ steps.swift.outputs.swift-install }}/usr/bin/swift"
-            echo "swift.script=${{ steps.swift.outputs.swift-install }}/usr/bin/swift"
+            echo "swift.command=$SWIFT_INSTALLATION/bin/swift"
+            echo "swift.script=$SWIFT_INSTALLATION/bin/swift"
             echo "swift.abis=x86_64"
             echo "swift.configuration=debug"
             echo "vitral.dir=$RUNNER_TEMP/Vitral"

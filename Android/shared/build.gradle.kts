@@ -109,7 +109,11 @@ androidComponents {
 android {
     namespace = "lu.ios.biokinetics.shared"
     compileSdk { version = release(37) { minorApiLevel = 2 } }
-    ndkFolder.orNull?.let { ndkPath = it } // strips the libraries
+    // Strips the libraries. Without its version Gradle looks for another NDK, and packs them whole.
+    ndkFolder.orNull?.let { folder ->
+        ndkPath = folder
+        ndkVersion = File(folder, "source.properties").readLines().first { it.startsWith("Pkg.Revision") }.substringAfter("= ")
+    }
     defaultConfig {
         minSdk = 28
         consumerProguardFiles("consumer-rules.pro")

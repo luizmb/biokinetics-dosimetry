@@ -48,7 +48,11 @@ androidComponents {
 android {
     namespace = "lu.ios.biokinetics"
     compileSdk { version = release(37) { minorApiLevel = 2 } }
-    providers.environmentVariable("ANDROID_NDK_HOME").orNull?.let { ndkPath = it } // strips the libraries
+    // Strips the libraries. Without its version Gradle looks for another NDK, and packs them whole.
+    providers.environmentVariable("ANDROID_NDK_HOME").orNull?.let { folder ->
+        ndkPath = folder
+        ndkVersion = File(folder, "source.properties").readLines().first { it.startsWith("Pkg.Revision") }.substringAfter("= ")
+    }
     defaultConfig {
         applicationId = "lu.ios.biokinetics"
         minSdk = 28
@@ -82,7 +86,7 @@ dependencies {
     implementation(project(":shared"))
     implementation(project(":swiftrex-android"))
     implementation(project(":swiftrex-compose"))
-    implementation("lu.ios.vitral:vitral")
+    implementation(libs.vitral)
     implementation(platform(libs.compose.bom))
     implementation(libs.compose.foundation)
     implementation(libs.compose.material3)
