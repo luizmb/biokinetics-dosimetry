@@ -117,7 +117,6 @@ public enum L {
         public static var leggettDetail: LocalizedStringKey { "Physiological systems model for uranium — basis for the ICRP 137 uranium systemic model." }
         public static var leggettTitle: LocalizedStringKey { "Leggett (1994) — Uranium Systemic Model" }
         public static var libraries: LocalizedStringKey { "Open Source Libraries" }
-        public static var networktoolsDetail: LocalizedStringKey { "Decoding and conversion tools used for XML, JSON and CSV import." }
         public static var orlandoDetail: LocalizedStringKey { "Computational work in biokinetic modelling and dosimetry that informed this project." }
         public static var orlandoSource: LocalizedStringKey { "Dissertation, Instituto de Pesquisas Energéticas e Nucleares" }
         public static var rabinowitzDetail: LocalizedStringKey { "Three-pool lead toxicokinetic model (blood / bone / soft tissue) validated with stable isotope tracers." }
@@ -353,7 +352,6 @@ public enum L {
             public static var leggettDetail: LocalizedStringResource { "Physiological systems model for uranium — basis for the ICRP 137 uranium systemic model." }
             public static var leggettTitle: LocalizedStringResource { "Leggett (1994) — Uranium Systemic Model" }
             public static var libraries: LocalizedStringResource { "Open Source Libraries" }
-            public static var networktoolsDetail: LocalizedStringResource { "Decoding and conversion tools used for XML, JSON and CSV import." }
             public static var orlandoDetail: LocalizedStringResource { "Computational work in biokinetic modelling and dosimetry that informed this project." }
             public static var orlandoSource: LocalizedStringResource { "Dissertation, Instituto de Pesquisas Energéticas e Nucleares" }
             public static var rabinowitzDetail: LocalizedStringResource { "Three-pool lead toxicokinetic model (blood / bone / soft tissue) validated with stable isotope tracers." }

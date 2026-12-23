@@ -1,4 +1,5 @@
 import AppDomain
+import FP
 import Foundation
 import Testing
 
@@ -43,6 +44,14 @@ import Testing
         let read = try #require(codec(identifier).value(of: codec(identifier).text(of: value)))
         #expect(abs(read - value) <= abs(value) * 1e-14)
         #expect(codec(identifier).text(of: read) == codec(identifier).text(of: value))
+    }
+
+    @Test(arguments: ["de_DE", "en_GB"])
+    func anyNumberOfFifteenDigitsReadsBackExactly(identifier: String) {
+        let number = Gen<SplitMix64, Int>.int(in: -999_999_999_999_999 ... 999_999_999_999_999).flatMap { digits in
+            Gen<SplitMix64, Int>.int(in: -30 ... 15).map { Double("\(digits)e\($0)") ?? .nan }
+        }
+        #expect(codec(identifier).printParseViolation(forAll: number, count: 1_000, using: SplitMix64(seed: 1)) == nil)
     }
 
     @Test func aMeasuredCodecReadsAndWritesTheUnitAndHoldsTheCanonicalValue() {

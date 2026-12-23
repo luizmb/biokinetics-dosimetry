@@ -15,11 +15,10 @@ let package = Package(
     dependencies: [
         .package(name: "biokinetics-dosimetry", path: ".."),
         .package(url: "https://github.com/SwiftRex/SwiftRex.git", branch: "main", traits: ["ReactiveConcurrency"]),
-        .package(url: "https://github.com/luizmb/ReactiveConcurrency.git", from: "3.0.0"),
-        .package(url: "https://github.com/luizmb/FP.git", from: "4.0.0"),
-        .package(url: "https://github.com/luizmb/NetworkTools.git", branch: "main"),
+        .package(url: "https://github.com/luizmb/ReactiveConcurrency.git", from: "3.1.0"),
+        .package(url: "https://github.com/luizmb/FP.git", from: "4.1.0"),
         .package(url: "https://github.com/CoreOffice/XMLCoder.git", from: "0.17.0"),
-        .package(url: "https://github.com/luizmb/Vitral.git", from: "0.6.0"),
+        .package(url: "https://github.com/luizmb/Vitral.git", from: "0.7.0"),
     ],
     targets: [
 
@@ -108,7 +107,6 @@ let package = Package(
                 .product(name: "CoreFP",                package: "FP"),
                 .product(name: "CoreFPOperators",       package: "FP"),
                 .product(name: "FPMacros",              package: "FP"),
-                .product(name: "Core",                  package: "NetworkTools"),
                 .product(name: "XMLCoder",              package: "XMLCoder"),
                 .product(name: "Vitral",                package: "Vitral"),
             ]
@@ -150,7 +148,6 @@ let package = Package(
                 "CalculatorFeature",
                 .product(name: "FP",                   package: "FP"),
                 .product(name: "SwiftRex.SwiftUI",     package: "SwiftRex"),
-                .product(name: "Core",                 package: "NetworkTools"),
                 .product(name: "SwiftRex",             package: "SwiftRex"),
                 .product(name: "SwiftRex.Architecture", package: "SwiftRex"),
                 .product(name: "SwiftRex.Testing",     package: "SwiftRex"),

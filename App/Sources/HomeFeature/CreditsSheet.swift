@@ -219,13 +219,6 @@ private let libraryCredits: [CreditItem] = [
                license: "Apache 2.0",
                urlString: "https://github.com/luizmb/SwiftCalx"),
 
-    CreditItem("networktools",
-               Text(verbatim: "NetworkTools"),
-               subtitle: Text(verbatim: "© Luiz Rodrigo Martins Barbosa"),
-               detail: Text(L.Credits.networktoolsDetail),
-               license: "Apache 2.0",
-               urlString: "https://github.com/luizmb/NetworkTools"),
-
     CreditItem("reactiveconcurrency",
                Text(verbatim: "ReactiveConcurrency"),
                subtitle: Text(verbatim: "© Luiz Rodrigo Martins Barbosa"),

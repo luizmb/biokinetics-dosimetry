@@ -13,7 +13,7 @@ public struct XmlDecoderFactory: DataDecoderFactory, Sendable {
         self.makeDecoder = makeDecoder
     }
 
-    public func dataDecoder<Output: Decodable>(for type: Output.Type) -> DataDecoder<Output> {
+    public func dataDecoder<Output: Decodable & SendableMetatype>(for type: Output.Type) -> DataDecoder<Output> {
         Convert { [makeDecoder] data in
             Result { try makeDecoder().decode(Output.self, from: data) }
                 .mapError {
