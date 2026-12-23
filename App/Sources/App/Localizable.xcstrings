@@ -37,6 +37,12 @@
                   "state": "translated",
                   "value": "%@  ·  %lld compartimentos acompanhados"
                 }
+              },
+              "zero": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%@  ·  %lld compartimentos acompanhados"
+                }
               }
             }
           }
@@ -297,6 +303,12 @@
                 }
               },
               "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld compartimentos"
+                }
+              },
+              "zero": {
                 "stringUnit": {
                   "state": "translated",
                   "value": "%lld compartimentos"
@@ -13363,6 +13375,12 @@
                   "state": "translated",
                   "value": "Restaurar %lld modelos de exemplo"
                 }
+              },
+              "zero": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Restaurar %lld modelos de exemplo"
+                }
               }
             }
           }
@@ -18321,6 +18339,12 @@
                 }
               },
               "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "… mais %lld linhas não mostradas"
+                }
+              },
+              "zero": {
                 "stringUnit": {
                   "state": "translated",
                   "value": "… mais %lld linhas não mostradas"
