@@ -50,4 +50,7 @@ domain, features, navigation and `World`. Views are native on each side.
 - Texts: `LocalizedStringResource` is `Phrase` where Foundation has none, and `Texts` turns it into words from the file
   `App/Scripts/GenerateTexts.swift` makes out of `Localizable.xcstrings`.
 - `World.real(deviceTraits:locale:localized:documents:)` takes what each platform has its own way to know.
+- The Android app is in `Android/` (see its README): screens in Compose, and the types Kotlin sees in
+  `Android/swift/Sources/BiokineticsAndroid`. A screen changed on one side is changed on the other. Behaviour is never
+  written in Kotlin.
 - CI builds both packages with the Swift Android SDK and runs their suites on an API 28 emulator.
