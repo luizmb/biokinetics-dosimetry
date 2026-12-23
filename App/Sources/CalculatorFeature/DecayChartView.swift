@@ -1,3 +1,4 @@
+#if canImport(SwiftUI)
 import AppDomain
 import Charts
 import Domain
@@ -312,3 +313,4 @@ private struct SeriesChip: View {
         .accessibilityAddTraits(isShown ? .isSelected : [])
     }
 }
+#endif

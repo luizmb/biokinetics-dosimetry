@@ -2,9 +2,11 @@ import AppDomain
 import Domain
 import Foundation
 import SwiftRex
-import SwiftUI
 import Localization
 import SwiftRexArchitecture
+#if canImport(SwiftUI)
+import SwiftUI
+#endif
 
 // MARK: - EditorFeature
 
@@ -405,7 +407,7 @@ public enum EditorFeature {
             public var validationIssues: [CompartmentalModel.ValidationIssue] = []
 
             /// The screen's appearance, read off the state's traits here, in the projection.
-            public var colorScheme: ColorScheme
+            public var isDark: Bool
             /// Each validation issue's text, in step with `validationIssues`, and how many there are.
             public var validationIssueTexts: [LocalizedStringResource] = []
             public var validationIssueCountText: String = ""
@@ -590,7 +592,7 @@ public enum EditorFeature {
             renamingVariant: state.renamingVariant,
             variantRenameDraft: state.variantRenameDraft,
             validationIssues: issues,
-            colorScheme: state.traits.isDark ? .dark : .light,
+            isDark: state.traits.isDark,
             validationIssueTexts: issues.map { $0.text(env.formatSignificant) },
             validationIssueCountText: env.formatInteger(issues.count)
         )
@@ -1048,11 +1050,13 @@ public enum EditorFeature {
         }
     }
 
+    #if canImport(SwiftUI)
     /// Hand-written, because the canvas and the panels each follow their own projection.
     @MainActor
     public static func view(store: any StoreType<Action, State>, environment: Environment) -> some View {
         EditorRoot(panels: panels(store, environment).viewStore(), canvas: canvas(store, environment).viewStore())
     }
+    #endif
 }
 
 extension EditorFeature {

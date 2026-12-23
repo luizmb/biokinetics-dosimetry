@@ -1,3 +1,4 @@
+#if canImport(SwiftUI)
 import AppDomain
 import Domain
 import SwiftUI
@@ -521,3 +522,4 @@ extension EditorFeature.InspectorTab: PageKind {
         }
     }
 }
+#endif

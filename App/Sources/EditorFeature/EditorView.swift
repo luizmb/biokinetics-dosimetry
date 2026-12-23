@@ -1,3 +1,4 @@
+#if canImport(SwiftUI)
 import AppDomain
 import Domain
 import SwiftRex
@@ -140,7 +141,7 @@ private struct EditorDocument: View {
             editingVariant: viewStore.state.editingVariant,
             renamingVariant: viewStore.state.renamingVariant,
             variantRenameDraft: viewStore.binding(.state(\.variantRenameDraft).action(\.setVariantRenameDraft)),
-            colorScheme: viewStore.state.colorScheme.value,
+            colorScheme: ColorScheme(isDark: viewStore.state.isDark),
             onEndNumberEditing: { viewStore.dispatch(.endNumberEditing) }
         )
     }
@@ -188,7 +189,7 @@ private struct EditorContents: View {
             onDeleteLink: { viewStore.dispatch(.deleteLink(index: $0)) },
             onAddCompartment: { viewStore.dispatch(.addCompartment) },
             onAddTransfer: { viewStore.dispatch(.beginTransfer(from: nil, to: nil)) },
-            colorScheme: viewStore.state.colorScheme.value
+            colorScheme: ColorScheme(isDark: viewStore.state.isDark)
         )
     }
 }
@@ -222,7 +223,7 @@ private struct EditorInspector: View {
             onCreateTransfer: { viewStore.dispatch(.createTransfer) },
             onCancelTransfer: { viewStore.dispatch(.cancelTransfer) },
             onDeleteSelected: deleteSelected,
-            colorScheme: viewStore.state.colorScheme.value,
+            colorScheme: ColorScheme(isDark: viewStore.state.isDark),
             onEndNumberEditing: { viewStore.dispatch(.endNumberEditing) }
         )
     }
@@ -382,3 +383,4 @@ extension EditorFeature.ModelTab: PageKind {
         }
     }
 }
+#endif

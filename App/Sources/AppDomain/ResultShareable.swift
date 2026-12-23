@@ -2,16 +2,16 @@ import FP
 import Foundation
 import Localization
 import Parser
-import UniformTypeIdentifiers
-
 #if canImport(CoreTransferable)
 import CoreTransferable
+import UniformTypeIdentifiers
+#endif
 
-// MARK: - Lazy-generating Transferable types
+// MARK: - What an export is made from
 
 /// Carries the data needed to produce a CSV and generates it lazily when
 /// the system share sheet requests the file. No intermediate state needed.
-public struct CSVExportInput: Transferable, Sendable, Equatable {
+public struct CSVExportInput: Sendable, Equatable {
     public let documentName: String
     public let lingo: FieldLingo
     /// The units `rows` are in: each row's time is in `units.time`.
@@ -30,11 +30,6 @@ public struct CSVExportInput: Transferable, Sendable, Equatable {
         self.compartmentNames = compartmentNames
         self.rows             = rows
         self.note             = note
-    }
-
-    public static var transferRepresentation: some TransferRepresentation {
-        DataRepresentation(exportedContentType: .commaSeparatedText) { try $0.csv.get() }
-        .suggestedFileName { $0.documentName + ($0.note == nil ? "" : " (partial)") + ".csv" }
     }
 
     public static func == (lhs: Self, rhs: Self) -> Bool {
@@ -58,7 +53,7 @@ extension CSVExportInput {
 }
 
 /// Carries the data needed to produce a PDF and generates it lazily.
-public struct PDFExportInput: Transferable, Sendable, Equatable {
+public struct PDFExportInput: Sendable, Equatable {
     public let documentName: String
     public let lingo: FieldLingo
     /// The units `rows` are in: each row's time is in `units.time`.
@@ -81,13 +76,6 @@ public struct PDFExportInput: Transferable, Sendable, Equatable {
         self.localized        = localized
     }
 
-    public static var transferRepresentation: some TransferRepresentation {
-        DataRepresentation(exportedContentType: .pdf) { input in
-            try input.generatePDF()
-        }
-        .suggestedFileName { $0.documentName + ($0.note == nil ? "" : " (partial)") + ".pdf" }
-    }
-
     public static func == (lhs: Self, rhs: Self) -> Bool {
         lhs.documentName == rhs.documentName &&
         lhs.lingo == rhs.lingo &&
@@ -98,4 +86,22 @@ public struct PDFExportInput: Transferable, Sendable, Equatable {
     }
 }
 
+// MARK: - Sharing on Apple platforms
+
+#if canImport(CoreTransferable)
+extension CSVExportInput: Transferable {
+    public static var transferRepresentation: some TransferRepresentation {
+        DataRepresentation(exportedContentType: .commaSeparatedText) { try $0.csv.get() }
+        .suggestedFileName { $0.documentName + ($0.note == nil ? "" : " (partial)") + ".csv" }
+    }
+}
+
+extension PDFExportInput: Transferable {
+    public static var transferRepresentation: some TransferRepresentation {
+        DataRepresentation(exportedContentType: .pdf) { input in
+            try input.generatePDF()
+        }
+        .suggestedFileName { $0.documentName + ($0.note == nil ? "" : " (partial)") + ".pdf" }
+    }
+}
 #endif

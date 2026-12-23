@@ -1,9 +1,9 @@
+import Foundation
 import AppDomain
 import Domain
 import Localization
 import SwiftRex
 import SwiftRexArchitecture
-import SwiftUI
 
 // MARK: - Two projections of one store
 
@@ -96,7 +96,7 @@ extension EditorFeature {
         public var pinchOffset: CanvasPoint
         /// Non-nil while a compartment is dragged: which, and where it stood when the drag began.
         public var dragOrigin: CompartmentDragOrigin?
-        public var colorScheme: ColorScheme
+        public var isDark: Bool
     }
 
     public static let mapCanvas = Reader<Environment, @MainActor @Sendable (State) -> CanvasState> { env in { state in
@@ -145,7 +145,7 @@ extension EditorFeature {
                 )
             } ?? CanvasPoint(x: 0, y: 0),
             dragOrigin: state.compartmentDragOrigin,
-            colorScheme: state.traits.isDark ? .dark : .light
+            isDark: state.traits.isDark
         )
     } }
 }

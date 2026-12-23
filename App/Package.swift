@@ -36,7 +36,7 @@ let package = Package(
                 .product(name: "Parser",   package: "biokinetics-dosimetry"),
                 .product(name: "FP",       package: "FP"),
                 .product(name: "FPMacros", package: "FP"),
-                .product(name: "Vitral", package: "Vitral"),
+                .product(name: "Vitral", package: "Vitral", condition: .when(platforms: [.iOS, .macOS])),
             ]
         ),
 
@@ -54,7 +54,7 @@ let package = Package(
                 .product(name: "SwiftRex.Architecture", package: "SwiftRex"),
                 .product(name: "SwiftRex.ReactiveConcurrency", package: "SwiftRex"),
                 .product(name: "ReactiveConcurrency",   package: "ReactiveConcurrency"),
-                .product(name: "Vitral",                package: "Vitral"),
+                .product(name: "Vitral", package: "Vitral", condition: .when(platforms: [.iOS, .macOS])),
             ]
         ),
 
@@ -67,7 +67,7 @@ let package = Package(
                 .product(name: "SwiftRex",                package: "SwiftRex"),
                 .product(name: "SwiftRex.Architecture",   package: "SwiftRex"),
                 .product(name: "SwiftRex.ReactiveConcurrency",    package: "SwiftRex"),
-                .product(name: "Vitral",                package: "Vitral"),
+                .product(name: "Vitral", package: "Vitral", condition: .when(platforms: [.iOS, .macOS])),
             ]
         ),
 
@@ -82,7 +82,7 @@ let package = Package(
                 .product(name: "SwiftRex",                package: "SwiftRex"),
                 .product(name: "SwiftRex.Architecture",   package: "SwiftRex"),
                 .product(name: "SwiftRex.ReactiveConcurrency",    package: "SwiftRex"),
-                .product(name: "Vitral",                package: "Vitral"),
+                .product(name: "Vitral", package: "Vitral", condition: .when(platforms: [.iOS, .macOS])),
             ]
         ),
 
@@ -108,7 +108,7 @@ let package = Package(
                 .product(name: "CoreFPOperators",       package: "FP"),
                 .product(name: "FPMacros",              package: "FP"),
                 .product(name: "XMLCoder",              package: "XMLCoder"),
-                .product(name: "Vitral",                package: "Vitral"),
+                .product(name: "Vitral", package: "Vitral", condition: .when(platforms: [.iOS, .macOS])),
             ]
         ),
 
@@ -130,6 +130,7 @@ let package = Package(
             name: "CalculatorFeatureTests",
             dependencies: [
                 "CalculatorFeature",
+                "Localization",
                 .product(name: "Domain",               package: "biokinetics-dosimetry"),
                 .product(name: "Solver",               package: "biokinetics-dosimetry"),
                 .product(name: "SwiftRex",             package: "SwiftRex"),

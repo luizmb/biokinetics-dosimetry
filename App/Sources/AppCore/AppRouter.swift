@@ -1,3 +1,4 @@
+#if canImport(SwiftUI)
 import AppDomain
 import CalculatorFeature
 import EditorFeature
@@ -45,3 +46,4 @@ public struct AppRouter {
         }
     }
 }
+#endif

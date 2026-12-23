@@ -1,3 +1,4 @@
+#if canImport(SwiftUI)
 import AppDomain
 import SwiftUI
 import Localization
@@ -240,3 +241,4 @@ private let libraryCredits: [CreditItem] = [
                license: "MIT",
                urlString: "https://github.com/CoreOffice/XMLCoder"),
 ]
+#endif

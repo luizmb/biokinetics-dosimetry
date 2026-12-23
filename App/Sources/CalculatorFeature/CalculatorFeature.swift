@@ -5,10 +5,12 @@ import Domain
 import Foundation
 import Solver
 import SwiftRex
-import SwiftUI
 import Localization
 import SwiftRexArchitecture
 import SwiftRexReactiveConcurrency
+#if canImport(SwiftUI)
+import SwiftUI
+#endif
 
 // MARK: - CalculatorFeature
 
@@ -260,7 +262,7 @@ public enum CalculatorFeature {
             public var pdfExportInput: PDFExportInput? = nil
 
             /// The screen's appearance, read off the state's traits here, in the projection.
-            public var colorScheme: ColorScheme
+            public var isDark: Bool
             /// A narrow (or short) screen, read off the state's traits here.
             public var isCompact: Bool
             /// Each validation issue's text, in step with `validationIssues`.
@@ -427,7 +429,7 @@ public enum CalculatorFeature {
             reportRows: reportRows,
             isCalculating: state.isCalculating,
             error: state.solveFailure.map { message(for: $0, format: env.formatDouble, units: units) }
-                ?? state.error.map { LocalizedStringResource(String.LocalizationValue($0)) },
+                ?? state.error.map { L.Resource.domain($0) },
             logX: state.logX,
             logY: state.logY,
             activeView: state.activeView,
@@ -453,7 +455,7 @@ public enum CalculatorFeature {
                 rows: reportRows.map { ($0.time, $0.values) },
                 note: partialNote, localized: env.localized
             ),
-            colorScheme: state.traits.isDark ? .dark : .light,
+            isDark: state.traits.isDark,
             isCompact: state.traits.isCompactWidth,
             validationIssueTexts: issues.map { $0.text(env.formatSignificant) },
             xTicks: state.logX
@@ -747,7 +749,9 @@ public enum CalculatorFeature {
         }
     }
 
+    #if canImport(SwiftUI)
     public typealias Content = CalculatorView
+    #endif
 }
 
 // MARK: - Axis marks

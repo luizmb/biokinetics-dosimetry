@@ -1,3 +1,4 @@
+#if canImport(SwiftUI)
 import AppDomain
 import Domain
 import SwiftRexArchitecture
@@ -117,7 +118,7 @@ public struct CalculatorView: View {
             onToggleSeries:       { viewStore.dispatch(.toggleSeries($0)) },
             onToggleParamPanel:   { viewStore.dispatch(.toggleParamPanel) },
             onRemedy:             { viewStore.dispatch(.applyRemedy($0)) },
-            colorScheme: viewStore.state.colorScheme.value,
+            colorScheme: ColorScheme(isDark: viewStore.state.isDark),
             isCompact: viewStore.state.isCompact,
             validationIssueTexts: viewStore.state.validationIssueTexts.value,
             xTicks: viewStore.state.xTicks.value,
@@ -442,3 +443,4 @@ struct CalculatorContent: View {
 func estimateText(_ estimate: LocalizedStringResource, _ hint: LocalizedStringResource?) -> Text {
     hint.map { Text(estimate) + Text(verbatim: ". ") + Text($0) } ?? Text(estimate)
 }
+#endif

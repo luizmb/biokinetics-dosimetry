@@ -95,6 +95,32 @@ jobs:
           path: TestResults.xcresult
           retention-days: 7
 
+  # Everything up to the store is shared with Android, so it is built with the Swift Android SDK and its
+  # suites run on an emulator. The emulator starts afresh: restored from a snapshot, it can hang.
+  android:
+    name: Build & Test (Android, ${{ matrix.package }})
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - package: core
+            path: .
+          - package: app
+            path: App
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Build and test on Android
+        uses: skiptools/swift-android-action@v2
+        with:
+          package-path: ${{ matrix.path }}
+          android-api-level: 28
+          android-cores: 4
+          android-emulator-options: -no-window -noaudio -no-boot-anim -no-snapshot-load
+          free-disk-space: true
+
   # The references are recorded on an Intel Mac, so they are compared on one, with the same Xcode and
   # iOS: text and glass come out differently on arm64. Only the snapshots run here; the job above
   # does everything else.

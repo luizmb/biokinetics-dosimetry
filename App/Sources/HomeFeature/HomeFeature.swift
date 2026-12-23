@@ -6,9 +6,11 @@ import Parser
 import ReactiveConcurrency
 import SwiftRex
 import SwiftRexReactiveConcurrency
-import SwiftUI
 import Localization
 import SwiftRexArchitecture
+#if canImport(SwiftUI)
+import SwiftUI
+#endif
 
 /// The root feature — owns both the navigation stack and the document library.
 ///
@@ -67,7 +69,7 @@ public enum HomeFeature {
             public var restorableSampleCount: Int = 0
 
             /// The screen's appearance, read off the state's traits here, in the projection.
-            public var colorScheme: ColorScheme
+            public var isDark: Bool
             /// A narrow (or short) screen, read off the state's traits here.
             public var isCompact: Bool
         }
@@ -126,7 +128,7 @@ public enum HomeFeature {
             draftField: state.draftField,
             draftName: state.draftName,
             restorableSampleCount: state.documents.loaded.map { SeedDocuments.missing(from: $0, idFor: env.seedId).count } ?? 0,
-            colorScheme: state.traits.isDark ? .dark : .light,
+            isDark: state.traits.isDark,
             isCompact: state.traits.isCompactWidth
         )
     } }
@@ -330,7 +332,9 @@ public enum HomeFeature {
         .supervise { _ in Reader { [.documentWrites($0)] } }
     }
 
+    #if canImport(SwiftUI)
     public typealias Content = HomeView
+    #endif
 
     // MARK: - Private helpers
 

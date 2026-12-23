@@ -37,3 +37,17 @@ silently matches nothing if mistyped.
 ## Build & test
 SwiftPM (`swift build` / `swift test`). See `README.md` and
 `DIVERGENCES_FROM_CSHARP.md` for domain context.
+
+## Shared with Android
+
+Everything up to the store is shared with the Android app: the core package, and in `App/` the
+domain, features, navigation and `World`. Views are native on each side.
+
+- A view's file is inside `#if canImport(SwiftUI)`; so are a feature's `Content` and `view(store:environment:)`.
+  `State`, `ViewState`, `ViewAction`, `Environment` and the maps stay outside, with no SwiftUI type in them
+  (`isDark`, not `ColorScheme`).
+- Vitral is linked on Apple platforms only.
+- Texts: `LocalizedStringResource` is `Phrase` where Foundation has none, and `Texts` turns it into words from the file
+  `App/Scripts/GenerateTexts.swift` makes out of `Localizable.xcstrings`.
+- `World.real(deviceTraits:locale:localized:documents:)` takes what each platform has its own way to know.
+- CI builds both packages with the Swift Android SDK and runs their suites on an API 28 emulator.
