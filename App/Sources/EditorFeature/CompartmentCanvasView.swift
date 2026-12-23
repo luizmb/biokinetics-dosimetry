@@ -14,21 +14,7 @@ import Vitral
 ///
 /// The inverse gives the visible canvas rect used for culling.
 struct CompartmentCanvasView: View {
-    let compartments: [EditorFeature.CompartmentRow]
-    let links:        [EditorFeature.LinkRow]
-    /// Draws the graph paper, sliding with the canvas; otherwise the backdrop behind shows.
-    let drawsGraphPaper: Bool
-    let selectedCompartmentId: String?
-    let selectedLinkIndex: Int?
-    let showKValues: Bool
-    let canvasOffsetX: Double
-    let canvasOffsetY: Double
-    let canvasScale:   Double
-    let pinchScale:    Double
-    let pinchOffset:   EditorFeature.CanvasPoint
-    let compartmentDragOriginId: String?
-    let compartmentDragOriginX:  Double
-    let compartmentDragOriginY:  Double
+    let state: EditorFeature.CanvasState
     var onSelectCompartment: (String?) -> Void
     var onSelectLink:         (Int?) -> Void
     var onMoveCompartment:    (String, Double, Double) -> Void
@@ -38,49 +24,49 @@ struct CompartmentCanvasView: View {
     var onEndCanvasTouches:     () -> Void
     var onSetCanvasTransform:   (Double, Double, Double) -> Void
 
-    /// The screen's appearance, from its parent's view state.
-    let colorScheme: ColorScheme
+    private var colorScheme: ColorScheme { state.colorScheme }
     private var isDark: Bool { colorScheme == .dark }
-    private var scale: CGFloat { CGFloat(canvasScale) }
+    private var scale: CGFloat { CGFloat(state.scale) }
 
     var body: some View {
         GeometryReader { geo in
             let s  = scale
-            let ox = CGFloat(canvasOffsetX), oy = CGFloat(canvasOffsetY)
+            let ox = CGFloat(state.offset.x), oy = CGFloat(state.offset.y)
             let hw = geo.size.width / 2, hh = geo.size.height / 2
 
             // Visible canvas rect — used only for culling.
-            let vpX = Double(-hw - ox) / canvasScale + 450
-            let vpY = Double(-hh - oy) / canvasScale + 310
+            let vpX = Double(-hw - ox) / state.scale + 450
+            let vpY = Double(-hh - oy) / state.scale + 310
             // While a pinch zooms out, the image it shrinks brings in what's around the screen:
             // draw that too, grown by the zoom-out and the pinch's own pan.
-            let grow = max(1, 1 / pinchScale)
+            let grow = max(1, 1 / state.pinchScale)
             let viewport = CGRect(x: vpX, y: vpY,
-                                  width: Double(geo.size.width)  / canvasScale,
-                                  height: Double(geo.size.height) / canvasScale)
+                                  width: Double(geo.size.width)  / state.scale,
+                                  height: Double(geo.size.height) / state.scale)
                 .insetBy(
-                    dx: -(Double(geo.size.width) / canvasScale * (grow - 1) / 2 + abs(pinchOffset.x) / (canvasScale * pinchScale)),
-                    dy: -(Double(geo.size.height) / canvasScale * (grow - 1) / 2 + abs(pinchOffset.y) / (canvasScale * pinchScale))
+                    dx: -(Double(geo.size.width) / state.scale * (grow - 1) / 2 + abs(state.pinchOffset.x) / (state.scale * state.pinchScale)),
+                    dy: -(Double(geo.size.height) / state.scale * (grow - 1) / 2 + abs(state.pinchOffset.y) / (state.scale * state.pinchScale))
                 )
+            let visibleLinks = state.links.filter { isLinkVisible($0, in: viewport) }
 
             ZStack {
             // ── Graph paper — outside the pinch image and drawn at the pinch in progress, so a
             // zoom-out never shows past its edge (it's one cheap drawing, no glass) ──
-            if drawsGraphPaper {
+            if state.drawsGraphPaper {
             Backdrop(.grid(
                 origin: CGPoint(
-                    x: (screenPt(.zero, hw: hw, hh: hh, s: s, ox: ox, oy: oy).x - hw) * pinchScale + hw + pinchOffset.x,
-                    y: (screenPt(.zero, hw: hw, hh: hh, s: s, ox: ox, oy: oy).y - hh) * pinchScale + hh + pinchOffset.y
+                    x: (screenPt(.zero, hw: hw, hh: hh, s: s, ox: ox, oy: oy).x - hw) * state.pinchScale + hw + state.pinchOffset.x,
+                    y: (screenPt(.zero, hw: hw, hh: hh, s: s, ox: ox, oy: oy).y - hh) * state.pinchScale + hh + state.pinchOffset.y
                 ),
-                scale: s * pinchScale
+                scale: s * state.pinchScale
             ))
             }
             ZStack {
 
                 // ── Intake arrows — bold arrows from above for intake compartments ──
-                ForEach(compartments.filter { $0.intake }) { comp in
-                    let sz  = nodeSize(comp.id)
-                    let sp  = screenPt(CGPoint(x: comp.x, y: comp.y), hw: hw, hh: hh, s: s, ox: ox, oy: oy)
+                ForEach(state.nodes.filter(\.intake)) { comp in
+                    let sz  = size(comp.box)
+                    let sp  = screenPt(center(comp.box), hw: hw, hh: hh, s: s, ox: ox, oy: oy)
                     let len = sz.height * 0.55 * s          // ~half compartment height
                     let tail = CGPoint(x: sp.x, y: sp.y - sz.height/2*s - len)
                     let intakeColor = Color(.success, scheme: colorScheme)
@@ -99,8 +85,8 @@ struct CompartmentCanvasView: View {
                         .allowsHitTesting(false)
 
                     // Fraction label
-                    if comp.fraction > 0, s >= 0.5 {
-                        Text(verbatim: comp.fractionText)
+                    if let fraction = comp.intakeText, s >= 0.5 {
+                        Text(verbatim: fraction)
                             .font(.system(size: 9, weight: .semibold, design: .monospaced))
                             .foregroundStyle(intakeColor)
                             .padding(.horizontal, 4).padding(.vertical, 1)
@@ -121,12 +107,12 @@ struct CompartmentCanvasView: View {
                 }
 
                 // ── Link arrows — Path shapes in screen-space ──────────────────
-                ForEach(links.filter { isLinkVisible($0, in: viewport) }) { link in
-                    let from   = screenPt(nodePos(link.fromId), hw: hw, hh: hh, s: s, ox: ox, oy: oy)
-                    let to     = screenPt(nodePos(link.toId),   hw: hw, hh: hh, s: s, ox: ox, oy: oy)
-                    let srcSz  = nodeSize(link.fromId)
-                    let dstSz  = nodeSize(link.toId)
-                    let sel    = selectedLinkIndex == link.id
+                ForEach(visibleLinks) { link in
+                    let from   = screenPt(center(link.from), hw: hw, hh: hh, s: s, ox: ox, oy: oy)
+                    let to     = screenPt(center(link.to),   hw: hw, hh: hh, s: s, ox: ox, oy: oy)
+                    let srcSz  = size(link.from)
+                    let dstSz  = size(link.to)
+                    let sel    = link.isSelected
                     let col: Color = sel
                         ? link.fromTint.indicator(dark: isDark)
                         : Color.primary.opacity(0.5)
@@ -141,15 +127,13 @@ struct CompartmentCanvasView: View {
                 }
 
                 // ── K labels ──────────────────────────────────────────────────
-                ForEach(links.filter {
-                    isLinkVisible($0, in: viewport) && (showKValues || selectedLinkIndex == $0.id)
-                }) { link in
-                    let from = screenPt(nodePos(link.fromId), hw: hw, hh: hh, s: s, ox: ox, oy: oy)
-                    let to   = screenPt(nodePos(link.toId),   hw: hw, hh: hh, s: s, ox: ox, oy: oy)
+                ForEach(visibleLinks.filter { state.showKValues || $0.isSelected }) { link in
+                    let from = screenPt(center(link.from), hw: hw, hh: hh, s: s, ox: ox, oy: oy)
+                    let to   = screenPt(center(link.to),   hw: hw, hh: hh, s: s, ox: ox, oy: oy)
                     let mid  = CGPoint(x: (from.x + to.x) / 2, y: (from.y + to.y) / 2)
                     Text("K\(link.id + 1)")
                         .font(.system(size: 9, weight: .semibold, design: .monospaced))
-                        .foregroundStyle(selectedLinkIndex == link.id
+                        .foregroundStyle(link.isSelected
                                          ? link.fromTint.indicator(dark: isDark)
                                          : Color(.inkMuted, scheme: colorScheme))
                         .padding(.horizontal, 4).padding(.vertical, 1)
@@ -159,9 +143,9 @@ struct CompartmentCanvasView: View {
                 }
 
                 // ── Link tap targets ──────────────────────────────────────────
-                ForEach(links.filter { isLinkVisible($0, in: viewport) }) { link in
-                    let from = screenPt(nodePos(link.fromId), hw: hw, hh: hh, s: s, ox: ox, oy: oy)
-                    let to   = screenPt(nodePos(link.toId),   hw: hw, hh: hh, s: s, ox: ox, oy: oy)
+                ForEach(visibleLinks) { link in
+                    let from = screenPt(center(link.from), hw: hw, hh: hh, s: s, ox: ox, oy: oy)
+                    let to   = screenPt(center(link.to),   hw: hw, hh: hh, s: s, ox: ox, oy: oy)
                     let mid  = CGPoint(x: (from.x + to.x) / 2, y: (from.y + to.y) / 2)
                     Color.clear
                         .frame(width: 44, height: 44)
@@ -177,12 +161,12 @@ struct CompartmentCanvasView: View {
                 // over each other fuse into one piece of glass.
                 GlassEffectContainer(spacing: 6) {
                 ZStack {
-                ForEach(compartments) { comp in
-                    let sz = nodeSize(comp.id)
-                    let sp = screenPt(CGPoint(x: comp.x, y: comp.y), hw: hw, hh: hh, s: s, ox: ox, oy: oy)
+                ForEach(state.nodes) { comp in
+                    let sz = size(comp.box)
+                    let sp = screenPt(center(comp.box), hw: hw, hh: hh, s: s, ox: ox, oy: oy)
                     CompartmentNode(
                         comp: comp, size: sz, scale: s,
-                        isDragging: compartmentDragOriginId == comp.id, colorScheme: colorScheme
+                        isDragging: state.dragOrigin?.id == comp.id, colorScheme: colorScheme
                     )
                         // The node's own rounded shape is its touch area. Attached after
                         // `.position` (which fills the whole canvas) every node competed for every
@@ -196,11 +180,11 @@ struct CompartmentCanvasView: View {
                         .highPriorityGesture(
                             DragGesture(minimumDistance: 0, coordinateSpace: .named(Self.canvasSpace))
                                 .onChanged { val in
-                                    let set = compartmentDragOriginId == comp.id
-                                    guard set || hypot(val.translation.width, val.translation.height) >= 4 else { return }
-                                    let ox2 = set ? compartmentDragOriginX : comp.x
-                                    let oy2 = set ? compartmentDragOriginY : comp.y
-                                    if !set { onBeginCompartmentDrag(comp.id, comp.x, comp.y) }
+                                    let drag = state.dragOrigin.flatMap { $0.id == comp.id ? $0 : nil }
+                                    guard drag != nil || hypot(val.translation.width, val.translation.height) >= 4 else { return }
+                                    let ox2 = drag?.x ?? comp.box.center.x
+                                    let oy2 = drag?.y ?? comp.box.center.y
+                                    if drag == nil { onBeginCompartmentDrag(comp.id, comp.box.center.x, comp.box.center.y) }
                                     // translation is in screen units; divide by scale → canvas units
                                     onMoveCompartment(
                                         comp.id,
@@ -226,8 +210,8 @@ struct CompartmentCanvasView: View {
             }
             // A pinch in progress moves the whole committed layout as one image, about the view's
             // centre: the glass keeps its geometry, so nothing is rebuilt until the fingers lift.
-            .scaleEffect(pinchScale)
-            .offset(x: pinchOffset.x, y: pinchOffset.y)
+            .scaleEffect(state.pinchScale)
+            .offset(x: state.pinchOffset.x, y: state.pinchOffset.y)
             }
             .contentShape(Rectangle())
             .coordinateSpace(.named(Self.canvasSpace))
@@ -278,26 +262,12 @@ struct CompartmentCanvasView: View {
                 y: (p.y - 310) * s + hh + oy)
     }
 
-    private func nodePos(_ id: String) -> CGPoint {
-        guard let c = compartments.first(where: { $0.id == id }) else {
-            return CGPoint(x: 450, y: 310)
-        }
-        return CGPoint(x: c.x, y: c.y)
-    }
+    /// A box's centre and size, in canvas units (before scale).
+    private func center(_ box: EditorFeature.CanvasBox) -> CGPoint { CGPoint(x: box.center.x, y: box.center.y) }
+    private func size(_ box: EditorFeature.CanvasBox) -> CGSize { CGSize(width: box.width, height: box.height) }
 
-    /// Dynamic node size in canvas units (before scale).
-    /// Width tracks the name length; a sub-linear connection-count factor
-    /// grows hub nodes proportionally without exploding for very connected ones.
-    private func nodeSize(_ id: String) -> CGSize {
-        guard let comp = compartments.first(where: { $0.id == id }) else {
-            return CGSize(width: 84, height: 48)
-        }
-        let size = compartmentNodeSize(name: comp.name, linkCount: links.count { $0.fromId == id || $0.toId == id })
-        return CGSize(width: size.width, height: size.height)
-    }
-
-    private func isLinkVisible(_ link: EditorFeature.LinkRow, in vp: CGRect) -> Bool {
-        let f = nodePos(link.fromId), t = nodePos(link.toId)
+    private func isLinkVisible(_ link: EditorFeature.CanvasLink, in vp: CGRect) -> Bool {
+        let f = center(link.from), t = center(link.to)
         let bb = CGRect(x: min(f.x,t.x)-20, y: min(f.y,t.y)-20,
                         width: abs(t.x-f.x)+40, height: abs(t.y-f.y)+40)
         return vp.insetBy(dx: -100, dy: -100).intersects(bb)
@@ -348,7 +318,7 @@ struct CompartmentCanvasView: View {
 // MARK: - CompartmentNode
 
 private struct CompartmentNode: View {
-    let comp: EditorFeature.CompartmentRow
+    let comp: EditorFeature.CanvasNode
     /// In canvas units.
     let size: CGSize
     let scale: CGFloat

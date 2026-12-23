@@ -549,14 +549,13 @@ struct EditorFeatureMapStateTests {
         #expect(vs.links[0].toId == "B")
     }
 
-    @Test func canvasTransformForwardedToViewState() {
+    @Test func canvasTransformForwardedToCanvasState() {
         var state = EditorFeature.initialState(with: ())
         state.canvasOffset = EditorFeature.CanvasPoint(x: 42, y: -10)
         state.canvasScale = 1.8
-        let vs = EditorFeature.mapState(EditorFeature.Environment.test)(state)
-        #expect(vs.canvasOffsetX == 42)
-        #expect(vs.canvasOffsetY == -10)
-        #expect(vs.canvasScale == 1.8)
+        let vs = EditorFeature.mapCanvas(EditorFeature.Environment.test)(state)
+        #expect(vs.offset == EditorFeature.CanvasPoint(x: 42, y: -10))
+        #expect(vs.scale == 1.8)
     }
 
     @Test func nucleiRowsReflectModelNuclides() {
