@@ -107,7 +107,7 @@ The `.perTime` mode is numerically independent per row (no drift), while `.semig
 
 ### Runge-Kutta 4 (RK4)
 
-Classical fourth-order fixed-step method. Each output sample requires `(step / h)` sub-steps of size `h`. Good general-purpose accuracy for smooth systems with modest stiffness.
+Classical fourth-order fixed-step method. `h` is the longest sub-step: a slightly shorter one is used when `h` doesn't divide the output step, so every row is at its own time. Good general-purpose accuracy for smooth systems with modest stiffness.
 
 ```swift
 .rungeKutta4(stepSize: 0.01)   // 0.01-day sub-steps

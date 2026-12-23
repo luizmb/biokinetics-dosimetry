@@ -83,6 +83,9 @@ private func birchallSemigroup(
 /// RK4 on `dx/dt = A·x` through SwiftCalx's linear propagator: `P^(step/h)` once, then one
 /// matrix-vector product per output row. Refuses a step past the stability limit, where RK4's
 /// result grows without bound (h = 1 d on a model with rates of 35/day reaches 1e146 by day 30).
+///
+/// `h` is the longest step taken: when it doesn't divide `step`, a slightly shorter one that does is
+/// used, so every row is at the time it says.
 private func rungeKutta4(
     A: Matrix<Double>,
     x0: [Double],
@@ -92,8 +95,13 @@ private func rungeKutta4(
 ) -> Result<[[Double]], SolveError> {
     let stableLimit = rk4StabilityInterval / spectralBound(A)
     guard h > 0, h < stableLimit else { return .failure(.unstableStep(step: h, stableLimit: stableLimit)) }
-    let stepsPerSample = max(1, Int((step / h).rounded()))
-    return .success(RungeKutta4.linearTrajectory(of: A, from: x0, step: h, stepsPerSample: stepsPerSample, count: stepCount + 1))
+    let ratio = step / h
+    let nearest = ratio.rounded()
+    // 1 / 0.01 may come out a hair over 100, which is still 100 steps.
+    let stepsPerSample = max(1, abs(ratio - nearest) < 1e-9 * nearest ? nearest : ratio.rounded(.up))
+    return .success(
+        RungeKutta4.linearTrajectory(of: A, from: x0, step: step / stepsPerSample, stepsPerSample: Int(stepsPerSample), count: stepCount + 1)
+    )
 }
 
 // RK45 routes through `AcceleratedVector` so every per-stage `+` / scalar `*` goes through vDSP on
