@@ -1,5 +1,5 @@
 {
-  "originHash" : "515de219f1b6a07ac50c1ebaccf3c5ca352707f8f35e7d831b2d718b95aff924",
+  "originHash" : "2e8f1011db3e12822b92887e949bdd1f768f8b2d38385328a602b5b0ec598b94",
   "pins" : [
     {
       "identity" : "fp",
@@ -51,8 +51,8 @@
       "kind" : "remoteSourceControl",
       "location" : "https://github.com/SwiftRex/SwiftRex.git",
       "state" : {
-        "branch" : "main",
-        "revision" : "16033868ecdcc31a18f3ba8a6c01a6fa07302933"
+        "branch" : "feature/android-view-store",
+        "revision" : "09eefa902e60cb3ad0fbb240a7fca07e91310a64"
       }
     },
     {

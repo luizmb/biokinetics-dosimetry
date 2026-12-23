@@ -22,7 +22,7 @@ let package = Package(
     ],
     dependencies: [
         .package(name: "biokinetics-dosimetry", path: ".."),
-        .package(url: "https://github.com/SwiftRex/SwiftRex.git", branch: "main", traits: ["ReactiveConcurrency"]),
+        .package(url: "https://github.com/SwiftRex/SwiftRex.git", branch: "feature/android-view-store", traits: ["ReactiveConcurrency"]),
         .package(url: "https://github.com/luizmb/ReactiveConcurrency.git", from: "3.1.0"),
         .package(url: "https://github.com/luizmb/FP.git", from: "4.1.0"),
         .package(url: "https://github.com/CoreOffice/XMLCoder.git", from: "0.17.0"),

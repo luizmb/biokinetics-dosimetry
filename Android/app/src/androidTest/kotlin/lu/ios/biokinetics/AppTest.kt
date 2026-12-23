@@ -28,7 +28,7 @@ abstract class AppTest {
     @get:Rule val compose = createAndroidComposeRule<MainActivity>()
 
     @Before
-    fun startAtHome() = compose.waitUntil(15_000) { exists(hasText(SAMPLE, substring = true)) }
+    fun startAtHome() = compose.waitUntil(15_000) { exists(hasText(string(R.string.common_edit))) }
 
     @After
     fun returnHome() {
@@ -69,13 +69,17 @@ abstract class AppTest {
     fun open(model: String, @StringRes action: Int) {
         val list = node(hasScrollToNodeAction())
         list.performScrollToNode(hasText(model))
-        // Its buttons are under it, maybe still off the screen.
-        list.performSemanticsAction(SemanticsActions.ScrollBy) { it(0f, 220 * compose.density.density) }
-        compose.waitForIdle()
-        val title = bounds(hasText(model))
         val buttons = compose.onAllNodes(hasText(string(action)) or hasContentDescription(string(action)))
-        val index = buttons.fetchSemanticsNodes().withIndex().filter { it.value.boundsInRoot.top > title.top && it.value.boundsInRoot.right > title.left }
-            .minBy { (it.value.boundsInRoot.center - title.bottomLeft).getDistance() }.index
+        // Its buttons are under it, maybe still off the screen.
+        fun button(): Int? = nodes(hasText(model)).firstOrNull()?.boundsInRoot?.let { title ->
+            buttons.fetchSemanticsNodes().withIndex().filter { it.value.boundsInRoot.top > title.top && it.value.boundsInRoot.right > title.left }
+                .minByOrNull { (it.value.boundsInRoot.center - title.bottomLeft).getDistance() }?.index
+        }
+        repeat(6) {
+            if (button() == null) list.performSemanticsAction(SemanticsActions.ScrollBy) { it(0f, 60 * compose.density.density) }
+            compose.waitForIdle()
+        }
+        val index = checkNotNull(button()) { "No ${string(action)} on the card of $model" }
         buttons[index].performClick()
         compose.waitForIdle()
     }
@@ -87,10 +91,6 @@ abstract class AppTest {
     }
 
     val field = hasSetTextAction()
-
-    companion object {
-        const val SAMPLE = "Compartment"
-    }
 }
 
 infix fun Offset.isAbout(other: Offset) = (this - other).getDistance() < 3f

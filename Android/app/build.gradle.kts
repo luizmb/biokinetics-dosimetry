@@ -48,6 +48,7 @@ androidComponents {
 android {
     namespace = "lu.ios.biokinetics"
     compileSdk { version = release(37) { minorApiLevel = 2 } }
+    providers.environmentVariable("ANDROID_NDK_HOME").orNull?.let { ndkPath = it } // strips the libraries
     defaultConfig {
         applicationId = "lu.ios.biokinetics"
         minSdk = 28
