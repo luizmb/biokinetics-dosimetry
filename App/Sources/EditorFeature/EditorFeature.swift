@@ -318,16 +318,13 @@ public enum EditorFeature {
             public var nuclideId: String
             public var name: String
             public var tint: CompartmentTint
-            public var x: Double
-            public var y: Double
             public var isSelected: Bool
             public var follow: Bool
             public var intake: Bool
             public var dispose: Bool
             public var fraction: Double
-            /// The fraction as the canvas shows it, and as its field shows it (the draft while it
-            /// is being typed): written where the view state is made.
-            public var fractionText: String
+            /// The fraction as its field shows it (the draft while it is being typed): written
+            /// where the view state is made.
             public var fractionInputText: String
         }
 
@@ -363,6 +360,8 @@ public enum EditorFeature {
             public var canDelete: Bool
         }
 
+        /// What the panels, the toolbar and the shell show. Where things are drawn is the canvas's own
+        /// (see `CanvasState`): nothing here changes while a finger moves on it.
         public struct ViewState: Sendable, Equatable {
             public var documentName: String = ""
             public var documentDescription: String = ""
@@ -391,17 +390,6 @@ public enum EditorFeature {
             public var isModelListOpen: Bool = false
             public var isInspectorOpen: Bool = false
             public var showKValues: Bool = false
-            public var canvasOffsetX: Double = 0
-            public var canvasOffsetY: Double = 0
-            public var canvasScale: Double = 1
-            /// A pinch in progress, relative to the committed layout: scale it by `pinchScale` about
-            /// the view's centre, then move it by `pinchOffset`. Identity between pinches.
-            public var pinchScale: Double = 1
-            public var pinchOffset: CanvasPoint = CanvasPoint(x: 0, y: 0)
-            /// Non-nil while a compartment drag is active; holds the canvas position at drag start.
-            public var compartmentDragOriginId: String? = nil
-            public var compartmentDragOriginX: Double = 0
-            public var compartmentDragOriginY: Double = 0
             /// Sorted variant keys for the document (empty = no variants).
             public var variants: [String] = []
             /// Which variant is currently being edited (nil = base model).
@@ -538,33 +526,28 @@ public enum EditorFeature {
             )
         }
         let compartments = editingModel.compartments.map { c -> CompartmentRow in
-            let vis = doc.visuals[c.id]
-            return CompartmentRow(
+            CompartmentRow(
                 id: c.id,
                 nuclideId: c.nuclideId,
                 name: c.name,
-                tint: vis?.tint ?? .steel,
-                x: vis?.x ?? 450,
-                y: vis?.y ?? 310,
+                tint: doc.visuals[c.id]?.tint ?? .steel,
                 isSelected: state.selectedCompartmentId == c.id,
                 follow: c.follow,
                 intake: c.intake,
                 dispose: c.dispose,
                 fraction: c.fraction,
-                fractionText: env.formatDouble(c.fraction, 2),
                 fractionInputText: state.numberDrafts[.fraction(compartment: c.id)] ?? env.number.text(of: c.fraction)
             )
         }
+        let names = Dictionary(editingModel.compartments.map { ($0.id, $0.name) }, uniquingKeysWith: { first, _ in first })
         let links = editingModel.connections.enumerated().map { idx, conn -> LinkRow in
-            let fromC = editingModel.compartments.first { $0.id == conn.from }
-            let toC   = editingModel.compartments.first { $0.id == conn.to }
-            return LinkRow(
+            LinkRow(
                 id: idx,
                 fromId: conn.from,
-                fromName: fromC?.name ?? conn.from,
+                fromName: names[conn.from] ?? conn.from,
                 fromTint: doc.visuals[conn.from]?.tint ?? .steel,
                 toId: conn.to,
-                toName: toC?.name ?? conn.to,
+                toName: names[conn.to] ?? conn.to,
                 toTint: doc.visuals[conn.to]?.tint ?? .steel,
                 rate: conn.rate,
                 rateText: env.formatScientific(rate(conn.rate), 2),
@@ -602,23 +585,10 @@ public enum EditorFeature {
             isModelListOpen: state.isOpen(.modelList),
             isInspectorOpen: state.isOpen(.inspector),
             showKValues: state.showKValues,
-            canvasOffsetX: state.canvasOffset.x,
-            canvasOffsetY: state.canvasOffset.y,
-            canvasScale: state.canvasScale,
-            pinchScale: state.canvasPinchPreview.map { $0.scale / state.canvasScale } ?? 1,
-            pinchOffset: state.canvasPinchPreview.map {
-                CanvasPoint(
-                    x: $0.offset.x - state.canvasOffset.x * $0.scale / state.canvasScale,
-                    y: $0.offset.y - state.canvasOffset.y * $0.scale / state.canvasScale
-                )
-            } ?? CanvasPoint(x: 0, y: 0),
-            compartmentDragOriginId: state.compartmentDragOrigin?.id,
-            compartmentDragOriginX:  state.compartmentDragOrigin?.x ?? 0,
-            compartmentDragOriginY:  state.compartmentDragOrigin?.y ?? 0,
-            variants:                doc.variants.keys.sorted(),
-            editingVariant:          state.editingVariant,
-            renamingVariant:         state.renamingVariant,
-            variantRenameDraft:      state.variantRenameDraft,
+            variants: doc.variants.keys.sorted(),
+            editingVariant: state.editingVariant,
+            renamingVariant: state.renamingVariant,
+            variantRenameDraft: state.variantRenameDraft,
             validationIssues: issues,
             colorScheme: state.traits.isDark ? .dark : .light,
             validationIssueTexts: issues.map { $0.text(env.formatSignificant) },
@@ -1078,7 +1048,11 @@ public enum EditorFeature {
         }
     }
 
-    public typealias Content = EditorView
+    /// Hand-written, because the canvas and the panels each follow their own projection.
+    @MainActor
+    public static func view(store: any StoreType<Action, State>, environment: Environment) -> some View {
+        EditorRoot(panels: panels(store, environment).viewStore(), canvas: canvas(store, environment).viewStore())
+    }
 }
 
 extension EditorFeature {
