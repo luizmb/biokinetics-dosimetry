@@ -45,7 +45,7 @@ public struct CSVExportInput: Sendable, Equatable {
 extension CSVExportInput {
     /// A header with the time's unit and the compartments' names, then a row for each time. The numbers are written
     /// with a point whatever the locale, as CSV readers expect.
-    var csv: Result<Data, ParseError<String.Index>> {
+    public var csv: Result<Data, ParseError<String.Index>> {
         let header = ["Time (\(units.time.symbol))"] + compartmentNames
         let cells = rows.map { row in [String(format: "%.6g", row.time)] + row.values.map { String(format: "%.9e", $0) } }
         return csvTable.print([header] + cells).map { Data($0.utf8) }

@@ -37,10 +37,14 @@ public enum AppFeature {
         public var path: [StackEntry]
         /// The screen's traits as the world last reported them; every screen holds a copy.
         public var traits: DeviceTraits = .initial
+        /// Screens to open again, waiting for the documents to load. See ``restorationBehavior()``.
+        public var screensToReopen: [SavedScreen] = []
 
-        public init() {
+        public init(traits: DeviceTraits = .initial) {
             home = HomeFeature.initialState(with: ())
+            home.traits = traits
             path = []
+            self.traits = traits
         }
     }
 
@@ -57,6 +61,8 @@ public enum AppFeature {
         case calculator(CalculatorFeature.Action)
         /// The screen's traits changed (appearance, size classes), as the world reports them.
         case traitsChanged(DeviceTraits)
+        /// The system ended the app in the background: open what the person had open.
+        case reopen([SavedScreen])
     }
 
     // MARK: - Environment
@@ -102,6 +108,8 @@ public enum AppFeature {
 
         <> AppScopes.calculator.behavior(of: CalculatorFeature.self)
 
+        <> restorationBehavior()
+
         <> deviceBehavior()
     }
 }
@@ -126,9 +134,10 @@ public extension MainStore {
 
     /// Builds the app store wired to the given environment.
     /// Call `.app(world: .real(window:))` from the scene delegate; pass a fake `World` in tests.
-    @MainActor static func app(world: World) -> MainStoreType {
+    /// - Parameter initial: Where the app starts. A store made again (for another language) carries on from the last one's state.
+    @MainActor static func app(world: World, initial: AppState = AppState()) -> MainStoreType {
         Store(
-            initial: AppState(),
+            initial: initial,
             behavior: AppFeature.behavior(),
             environment: world
         )

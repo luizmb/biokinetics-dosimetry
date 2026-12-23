@@ -131,7 +131,7 @@ struct HomeContent: View {
                     .accessibilityLabel(L.Home.about)
             }
             ToolbarItem(placement: .barTrailing) {
-                Button(action: onOpenFilePicker) { Label("Import", systemImage: "doc.badge.arrow.up") }
+                Button(action: onOpenFilePicker) { Label(L.Home.importModel, systemImage: "doc.badge.arrow.up") }
                     .buttonStyle(.glass)
                     .tint(.accentColor)
             }

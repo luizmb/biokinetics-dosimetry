@@ -37,7 +37,7 @@ extension EditorFeature {
 extension EditorFeature.State {
     /// This state without where anything is drawn: no pan, zoom or drag, and every compartment at
     /// the origin. Two states that differ only by a canvas gesture are equal here.
-    var withoutPlacement: Self {
+    public var withoutPlacement: Self {
         var state = self
         state.canvasOffset = EditorFeature.CanvasPoint(x: 0, y: 0)
         state.canvasScale = 1

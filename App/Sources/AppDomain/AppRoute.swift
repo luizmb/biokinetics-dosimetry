@@ -7,7 +7,7 @@ import FPMacros
 /// and re-push it whenever that data changed. What a screen currently shows belongs to its own feature
 /// state; a route only says *which* screen. Home — the root — is deliberately absent: it is not a
 /// destination, so it can never be pushed on top of itself.
-public enum AppRoute: Hashable, Sendable {
+public enum AppRoute: String, Hashable, Sendable, Codable {
     case editor
     case calculator
 }
