@@ -202,7 +202,8 @@ private struct CanvasContent: View, @MainActor Equatable {
             Color.clear
                 .contentShape(targets)
                 .highPriorityGesture(SpatialTapGesture().onEnded { tap in
-                    let nearest = links.min { distance(tap.location, middle(of: $0)) < distance(tap.location, middle(of: $1)) }
+                    // Backwards, so of a pair linked both ways it's the later link, the one on top.
+                    let nearest = links.reversed().min { distance(tap.location, middle(of: $0)) < distance(tap.location, middle(of: $1)) }
                     if let nearest { onSelectLink(nearest.id) }
                 })
 
