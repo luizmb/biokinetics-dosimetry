@@ -44,6 +44,13 @@ extension SnapshotTests {
             try await snap(feature, named: "home-import-error")
         }
 
+        @Test func snapshotLoadFailed() async throws {
+            var initial = HomeFeature.initialState(with: ())
+            initial.loadFailure = .fileSystemFailed("")
+            let feature = TestFeature<HomeFeature>(initial: initial, environment: env)
+            try await snap(feature, named: "home-load-failed")
+        }
+
         @Test func snapshotLoadingDocuments() async throws {
             var initial = HomeFeature.initialState(with: ())
             initial.documents = .loading(previous: [.iodo131])

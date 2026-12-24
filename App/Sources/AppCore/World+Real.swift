@@ -80,6 +80,9 @@ extension World {
                             docs.append(doc)
                         }
                     }
+                    // Files with not one readable among them are a failure, not a first launch: that one saves the samples,
+                    // over whichever of the files have their names.
+                    guard urls.isEmpty || !docs.isEmpty else { throw PersistenceError.decodingFailed("None of \(urls.count) files") }
                     return docs.sorted { $0.name.compare($1.name, locale: locale) == .orderedAscending }
                 }
             },
@@ -163,7 +166,7 @@ private func localeFormatScientific(_ locale: Locale) -> @Sendable (Double, Int)
 
 /// Work on the document files, as a publisher: cold, off the main actor, one value or a typed failure.
 private func fileAccess<A: Sendable>(_ work: @escaping @Sendable () throws -> A) -> Publisher<A, PersistenceError> {
-    .future { Result(catching: work).mapError { PersistenceError.fileSystemFailed($0.localizedDescription) } }
+    .future { Result(catching: work).mapError { ($0 as? PersistenceError) ?? .fileSystemFailed($0.localizedDescription) } }
 }
 
 #if os(iOS)

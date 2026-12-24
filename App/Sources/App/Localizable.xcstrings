@@ -9559,6 +9559,60 @@
         }
       }
     },
+    "Your saved models couldn’t be loaded. Nothing was deleted.": {
+      "comment": "L.Home.loadFailed",
+      "extractionState": "manual",
+      "localizations": {
+        "en-GB": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Your saved models couldn’t be loaded. Nothing was deleted."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Não foi possível carregar seus modelos salvos. Nada foi apagado."
+          }
+        },
+        "es-ES": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No se han podido cargar tus modelos guardados. No se ha borrado nada."
+          }
+        },
+        "de-DE": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Deine gespeicherten Modelle konnten nicht geladen werden. Es wurde nichts gelöscht."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nie udało się wczytać zapisanych modeli. Nic nie zostało usunięte."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Impossible de charger vos modèles enregistrés. Rien n’a été supprimé."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Impossibile caricare i modelli salvati. Non è stato eliminato nulla."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "无法加载已保存的模型。没有删除任何内容。"
+          }
+        }
+      }
+    },
     "Loading…": {
       "comment": "L.Common.loading",
       "extractionState": "manual",

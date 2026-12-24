@@ -61,6 +61,8 @@ public enum HomeFeature {
 
             public var cards: Loading<[DocumentCard], DecodingError> = .idle
             public var importErrorMessage: String? = nil
+            /// The saved models couldn't be read: the screen says so and offers to try again.
+            public var isLoadFailed: Bool = false
             public var isCreditsSheetOpen: Bool = false
             public var isCreationSheetOpen: Bool = false
             public var draftField: ModelField = .generic
@@ -75,6 +77,7 @@ public enum HomeFeature {
         }
 
         public enum ViewAction: Sendable {
+            case retryLoading
             case openFilePicker
             case openCredits
             case closeCredits
@@ -123,11 +126,15 @@ public enum HomeFeature {
                 }
             },
             importErrorMessage: importError,
+            isLoadFailed: state.loadFailure != nil,
             isCreditsSheetOpen: state.isCreditsSheetOpen,
             isCreationSheetOpen: state.isCreationSheetOpen,
             draftField: state.draftField,
             draftName: state.draftName,
-            restorableSampleCount: state.documents.loaded.map { SeedDocuments.missing(from: $0, idFor: env.seedId).count } ?? 0,
+            // While the saved models are unread, every sample would look deleted, and restoring write over edited ones.
+            restorableSampleCount: state.loadFailure == nil
+                ? state.documents.loaded.map { SeedDocuments.missing(from: $0, idFor: env.seedId).count } ?? 0
+                : 0,
             isDark: state.traits.isDark,
             isCompact: state.traits.isCompactWidth
         )
@@ -135,6 +142,7 @@ public enum HomeFeature {
 
     public static let mapAction = Reader<Environment, @Sendable (ViewAction) -> Action> { _ in { va in
         switch va {
+        case .retryLoading:               .loadDocuments
         case .openFilePicker:             .openFilePicker
         case .filePickerDismissed:        .filePickerDismissed
         case .openCredits:                .openCredits
@@ -188,22 +196,28 @@ public enum HomeFeature {
                 return .reduce { $0.draftName = n }
 
             case .loadDocuments:
-                return .produce { ctx in
+                return .reduce { $0.loadFailure = nil }.produce { ctx in
                     ctx.environment.loadAllDocuments().asEffect(Action.loadResult)
                 }
 
             case .loadResult(let result):
-                if case .success(let docs) = result, docs.isEmpty {
+                // What was made before this load: there is some only after one that failed.
+                let made = context.stateBefore?.documents.loadedOrPrevious ?? []
+                if case .success(let docs) = result, docs.isEmpty, made.isEmpty {
                     // First launch: build seeds using injected seedId, then dispatch seedsReady.
                     return .produce { ctx in
                         .just(.seedsReady(SeedDocuments.samples(idFor: ctx.environment.seedId).map { $0.localized { ctx.environment.localized(L.Resource.domain($0)) } }))
                     }
                 }
                 return .reduce { state in
-                    if case .success(let docs) = result {
-                        state.documents = .loaded(docs)
+                    switch result {
+                    case .success(let docs):
+                        let ids = Set(made.map(\.id))
+                        state.documents = .loaded(made + docs.filter { !ids.contains($0.id) })
+                    case .failure(let error):
+                        // What's there stays, so the person can still work.
+                        state.loadFailure = error
                     }
-                    // On failure, leave existing state — user can still work.
                 }
 
             case .newDocument(let field, let name):
@@ -310,6 +324,8 @@ public enum HomeFeature {
                     .produce { _ in .save(seeds) }
 
             case .restoreSampleModels:
+                // Nothing is missing for certain while the saved models are unread.
+                guard context.stateBefore?.loadFailure == nil else { return .doNothing }
                 // Which samples are missing is decided against the documents as they are when the
                 // restore runs, in `.sampleModelsRestored`.
                 return .produce { ctx in

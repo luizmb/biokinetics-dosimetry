@@ -15,6 +15,8 @@ public struct HomeView: View {
             cards: viewStore.state.cards.value.loadedOrPrevious ?? [],
             isLoading: viewStore.state.cards.value.is(.loading),
             importErrorMessage: viewStore.state.importErrorMessage,
+            isLoadFailed: viewStore.state.isLoadFailed,
+            onRetryLoading: { viewStore.dispatch(.retryLoading) },
             isFilePickerPresented: viewStore.binding(.state(\.isFilePickerOpen).action(review: { (open: Bool) in open ? .openFilePicker : .filePickerDismissed })),
             isCreationSheetPresented: viewStore.binding(.state(\.isCreationSheetOpen).action(review: { (open: Bool) in open ? .openCreationSheet : .dismissCreationSheet })),
             draftField: viewStore.binding(.state(\.draftField).action(\.setDraftField)),
@@ -51,6 +53,8 @@ struct HomeContent: View {
     let cards: [HomeFeature.DocumentCard]
     let isLoading: Bool
     let importErrorMessage: String?
+    let isLoadFailed: Bool
+    var onRetryLoading: () -> Void
     @Binding var isFilePickerPresented: Bool
     @Binding var isCreationSheetPresented: Bool
     @Binding var draftField: ModelField
@@ -82,6 +86,15 @@ struct HomeContent: View {
             GeometryReader { geo in
                 ScrollView(.vertical) {
                     VStack(alignment: .leading, spacing: 0) {
+                        if isLoadFailed {
+                            Banner(Text(L.Home.loadFailed), style: .error)
+                                .trailing {
+                                    Button(action: onRetryLoading) { Text(L.Common.tryAgain) }
+                                        .buttonStyle(.bordered)
+                                }
+                                .padding(.horizontal, isCompact ? 16 : 36)
+                                .padding(.bottom, 8)
+                        }
                         if let msg = importErrorMessage {
                             Banner(Text(msg), style: .error)
                                 .padding(.horizontal, isCompact ? 16 : 36)

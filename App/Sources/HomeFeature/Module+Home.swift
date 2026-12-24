@@ -22,6 +22,8 @@ public enum HomeModule {
     public struct State: Sendable, Equatable {
         /// The canonical list of saved biokinetic models.
         public var documents: Loading<[ModelDocument], DecodingError> = .idle
+        /// Why the saved models couldn't be read, until a load works. `documents` then has only what was made since.
+        public var loadFailure: PersistenceError?
         /// Tracks the file-picker lifecycle.
         public var filePicker: Loading<Terminal, Never> = .idle
         public var isCreditsSheetOpen: Bool = false
