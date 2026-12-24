@@ -13,7 +13,7 @@ import Vitral
 ///   sx = (cx - 450) * scale + geo.width/2  + offsetX
 ///   sy = (cy - 310) * scale + geo.height/2 + offsetY
 ///
-/// The inverse gives the visible canvas rect used for culling.
+/// The content is laid out without the offset and moved by it as a whole.
 struct CompartmentCanvasView: View {
     let state: EditorFeature.CanvasState
     var onSelectCompartment: (String?) -> Void
@@ -35,21 +35,6 @@ struct CompartmentCanvasView: View {
             let ox = CGFloat(state.offset.x), oy = CGFloat(state.offset.y)
             let hw = geo.size.width / 2, hh = geo.size.height / 2
 
-            // Visible canvas rect — used only for culling.
-            let vpX = Double(-hw - ox) / state.scale + 450
-            let vpY = Double(-hh - oy) / state.scale + 310
-            // While a pinch zooms out, the image it shrinks brings in what's around the screen:
-            // draw that too, grown by the zoom-out and the pinch's own pan.
-            let grow = max(1, 1 / state.pinchScale)
-            let viewport = CGRect(x: vpX, y: vpY,
-                                  width: Double(geo.size.width)  / state.scale,
-                                  height: Double(geo.size.height) / state.scale)
-                .insetBy(
-                    dx: -(Double(geo.size.width) / state.scale * (grow - 1) / 2 + abs(state.pinchOffset.x) / (state.scale * state.pinchScale)),
-                    dy: -(Double(geo.size.height) / state.scale * (grow - 1) / 2 + abs(state.pinchOffset.y) / (state.scale * state.pinchScale))
-                )
-            let visibleLinks = state.links.filter { isLinkVisible($0, in: viewport) }
-
             ZStack {
             // ── Graph paper — outside the pinch image and drawn at the pinch in progress, so a
             // zoom-out never shows past its edge (it's one cheap drawing, no glass) ──
@@ -62,153 +47,17 @@ struct CompartmentCanvasView: View {
                 scale: s * state.pinchScale
             ))
             }
-            ZStack {
-
-                // ── Intake arrows — bold arrows from above for intake compartments ──
-                ForEach(state.nodes.filter(\.intake)) { comp in
-                    let sz  = size(comp.box)
-                    let sp  = screenPt(center(comp.box), hw: hw, hh: hh, s: s, ox: ox, oy: oy)
-                    let len = sz.height * 0.55 * s          // ~half compartment height
-                    let tail = CGPoint(x: sp.x, y: sp.y - sz.height/2*s - len)
-                    let intakeColor = Color(.success, scheme: colorScheme)
-
-                    // Shaft
-                    Path { p in
-                        p.move(to: tail)
-                        p.addLine(to: CGPoint(x: sp.x, y: sp.y - sz.height/2*s - 8))
-                    }
-                    .stroke(intakeColor, style: StrokeStyle(lineWidth: 3.5 * lineScale(s), lineCap: .round))
-                    .allowsHitTesting(false)
-
-                    // Arrowhead (reuse existing helper)
-                    screenArrowHead(from: tail, to: sp, dstSize: sz, scale: s)
-                        .fill(intakeColor)
-                        .allowsHitTesting(false)
-
-                    // Fraction label
-                    if let fraction = comp.intakeText, s >= 0.5 {
-                        Text(verbatim: fraction)
-                            .font(.system(size: 9, weight: .semibold, design: .monospaced))
-                            .foregroundStyle(intakeColor)
-                            .padding(.horizontal, 4).padding(.vertical, 1)
-                            .background(Color(.selectedSurface, scheme: colorScheme), in: Capsule())
-                            .position(x: sp.x + sz.width/2*s*0.5 + 10,
-                                      y: (tail.y + sp.y - sz.height/2*s) / 2)
-                            .allowsHitTesting(false)
-                    }
-
-                    // Tap target — selects the compartment
-                    Color.clear
-                        .frame(width: 44, height: max(44, len))
-                        .contentShape(Rectangle())
-                        .position(x: sp.x, y: tail.y + len/2)
-                        .highPriorityGesture(TapGesture().onEnded {
-                            onSelectCompartment(comp.id)
-                        })
-                }
-
-                // ── Link arrows — Path shapes in screen-space ──────────────────
-                ForEach(visibleLinks) { link in
-                    let from   = screenPt(center(link.from), hw: hw, hh: hh, s: s, ox: ox, oy: oy)
-                    let to     = screenPt(center(link.to),   hw: hw, hh: hh, s: s, ox: ox, oy: oy)
-                    let srcSz  = size(link.from)
-                    let dstSz  = size(link.to)
-                    let sel    = link.isSelected
-                    let col: Color = sel
-                        ? link.fromTint.indicator(dark: isDark)
-                        : Color.primary.opacity(0.5)
-
-                    screenArrowLine(from: from, to: to, srcSize: srcSz, dstSize: dstSz, scale: s)
-                        .stroke(col, style: StrokeStyle(lineWidth: (sel ? 2 : 1.4) * lineScale(s), lineCap: .round))
-                        .allowsHitTesting(false)
-
-                    screenArrowHead(from: from, to: to, dstSize: dstSz, scale: s)
-                        .fill(col)
-                        .allowsHitTesting(false)
-                }
-
-                // ── K labels ──────────────────────────────────────────────────
-                ForEach(visibleLinks.filter { state.showKValues || $0.isSelected }) { link in
-                    let from = screenPt(center(link.from), hw: hw, hh: hh, s: s, ox: ox, oy: oy)
-                    let to   = screenPt(center(link.to),   hw: hw, hh: hh, s: s, ox: ox, oy: oy)
-                    let mid  = CGPoint(x: (from.x + to.x) / 2, y: (from.y + to.y) / 2)
-                    Text("K\(link.id + 1)")
-                        .font(.system(size: 9, weight: .semibold, design: .monospaced))
-                        .foregroundStyle(link.isSelected
-                                         ? link.fromTint.indicator(dark: isDark)
-                                         : Color(.inkMuted, scheme: colorScheme))
-                        .padding(.horizontal, 4).padding(.vertical, 1)
-                        .background(Color(.selectedSurface, scheme: colorScheme), in: Capsule())
-                        .position(x: mid.x, y: mid.y - 12)
-                        .allowsHitTesting(false)
-                }
-
-                // ── Link tap targets ──────────────────────────────────────────
-                ForEach(visibleLinks) { link in
-                    let from = screenPt(center(link.from), hw: hw, hh: hh, s: s, ox: ox, oy: oy)
-                    let to   = screenPt(center(link.to),   hw: hw, hh: hh, s: s, ox: ox, oy: oy)
-                    let mid  = CGPoint(x: (from.x + to.x) / 2, y: (from.y + to.y) / 2)
-                    Color.clear
-                        .frame(width: 44, height: 44)
-                        .contentShape(Rectangle())
-                        .position(x: mid.x, y: mid.y)
-                        .highPriorityGesture(TapGesture().onEnded {
-                            onSelectLink(link.id)
-                        })
-                }
-
-                // ── Compartment nodes — screen-space positioning ───────────────
-                // One container for every node: a single glass render pass, and nodes dragged
-                // over each other fuse into one piece of glass.
-                GlassEffectContainer(spacing: 6) {
-                ZStack {
-                ForEach(state.nodes) { comp in
-                    let sz = size(comp.box)
-                    let sp = screenPt(center(comp.box), hw: hw, hh: hh, s: s, ox: ox, oy: oy)
-                    CompartmentNode(
-                        comp: comp, size: sz, scale: s,
-                        isDragging: state.dragOrigin?.id == comp.id, colorScheme: colorScheme
-                    )
-                        // The node's own rounded shape is its touch area. Attached after
-                        // `.position` (which fills the whole canvas) every node competed for every
-                        // touch: overlapping nodes moved together and drags fought the pan.
-                        .contentShape(RoundedRectangle(cornerRadius: 14 * s, style: .continuous))
-                        // One gesture for tap and drag: a tap gesture beside the drag made every
-                        // drag wait for the tap to fail (~200 ms) before the node moved. A release
-                        // that never travelled 4 pt is the tap. High priority so a touch that
-                        // starts on a node drags it rather than panning; measured in the canvas'
-                        // space, which doesn't move with the node.
-                        .highPriorityGesture(
-                            DragGesture(minimumDistance: 0, coordinateSpace: .named(Self.canvasSpace))
-                                .onChanged { val in
-                                    let drag = state.dragOrigin.flatMap { $0.id == comp.id ? $0 : nil }
-                                    guard drag != nil || hypot(val.translation.width, val.translation.height) >= 4 else { return }
-                                    let ox2 = drag?.x ?? comp.box.center.x
-                                    let oy2 = drag?.y ?? comp.box.center.y
-                                    if drag == nil { onBeginCompartmentDrag(comp.id, comp.box.center.x, comp.box.center.y) }
-                                    // translation is in screen units; divide by scale → canvas units
-                                    onMoveCompartment(
-                                        comp.id,
-                                        ox2 + Double(val.translation.width  / s),
-                                        oy2 + Double(val.translation.height / s)
-                                    )
-                                }
-                                .onEnded { val in
-                                    if hypot(val.translation.width, val.translation.height) < 4 {
-                                        onSelectCompartment(comp.id)
-                                    } else {
-                                        onEndCompartmentDrag()
-                                    }
-                                }
-                        )
-                        // Drawing order stays the model's: reordering glass inside the container
-                        // re-inserts it, which played the shrink-and-grow transition on drag start.
-                        .position(x: sp.x, y: sp.y)
-                }
-                }
-                .frame(width: geo.size.width, height: geo.size.height)
-                }
-            }
+            CanvasContent(
+                nodes: state.nodes, links: state.links, showKValues: state.showKValues, dragOrigin: state.dragOrigin,
+                isDark: isDark, scale: s, viewSize: geo.size, space: Self.canvasSpace,
+                onSelectCompartment: onSelectCompartment, onSelectLink: onSelectLink,
+                onMoveCompartment: onMoveCompartment, onBeginCompartmentDrag: onBeginCompartmentDrag,
+                onEndCompartmentDrag: onEndCompartmentDrag
+            )
+            // A pan changes nothing in the content but its place, so SwiftUI skips it and moves it as one.
+            .equatable()
+            .geometryGroup()
+            .offset(x: ox, y: oy)
             // A pinch in progress moves the whole committed layout as one image, about the view's
             // centre: the glass keeps its geometry, so nothing is rebuilt until the fingers lift.
             .scaleEffect(state.pinchScale)
@@ -245,6 +94,211 @@ struct CompartmentCanvasView: View {
         .clipped()
     }
 
+    private static let canvasSpace = "compartmentCanvas"
+
+    /// Where a canvas-space point is on the screen.
+    private func screenPt(_ p: CGPoint, hw: CGFloat, hh: CGFloat, s: CGFloat, ox: CGFloat, oy: CGFloat) -> CGPoint {
+        CGPoint(x: (p.x - 450) * s + hw + ox, y: (p.y - 310) * s + hh + oy)
+    }
+}
+
+// MARK: - CanvasContent
+
+/// What's on the canvas, where it is before the pan. Compared by what it draws: its actions only
+/// forward to the store, so which closures they are makes no difference.
+private struct CanvasContent: View, @MainActor Equatable {
+    let nodes: [EditorFeature.CanvasNode]
+    let links: [EditorFeature.CanvasLink]
+    let showKValues: Bool
+    let dragOrigin: EditorFeature.CompartmentDragOrigin?
+    let isDark: Bool
+    let scale: CGFloat
+    let viewSize: CGSize
+    /// The space a drag is measured in: the canvas's, which doesn't move with a node.
+    let space: String
+    let onSelectCompartment: (String?) -> Void
+    let onSelectLink: (Int?) -> Void
+    let onMoveCompartment: (String, Double, Double) -> Void
+    let onBeginCompartmentDrag: (String, Double, Double) -> Void
+    let onEndCompartmentDrag: () -> Void
+
+    static func == (lhs: Self, rhs: Self) -> Bool {
+        lhs.nodes == rhs.nodes && lhs.links == rhs.links && lhs.showKValues == rhs.showKValues && lhs.dragOrigin == rhs.dragOrigin
+            && lhs.isDark == rhs.isDark && lhs.scale == rhs.scale && lhs.viewSize == rhs.viewSize
+    }
+
+    private var colorScheme: ColorScheme { ColorScheme(isDark: isDark) }
+
+    var body: some View {
+        let s = scale
+        ZStack {
+            // ── Intake arrows — bold arrows from above for intake compartments ──
+            ForEach(nodes.filter(\.intake)) { comp in
+                let sz  = size(comp.box)
+                let sp  = place(comp.box)
+                let len = sz.height * 0.55 * s          // ~half compartment height
+                let tail = CGPoint(x: sp.x, y: sp.y - sz.height/2*s - len)
+                let intakeColor = Color(.success, scheme: colorScheme)
+
+                // Shaft
+                Path { p in
+                    p.move(to: tail)
+                    p.addLine(to: CGPoint(x: sp.x, y: sp.y - sz.height/2*s - 8))
+                }
+                .stroke(intakeColor, style: StrokeStyle(lineWidth: 3.5 * lineScale(s), lineCap: .round))
+                .allowsHitTesting(false)
+
+                // Arrowhead (reuse existing helper)
+                screenArrowHead(from: tail, to: sp, dstSize: sz, scale: s)
+                    .fill(intakeColor)
+                    .allowsHitTesting(false)
+
+                // Fraction label
+                if let fraction = comp.intakeText, s >= 0.5 {
+                    Text(verbatim: fraction)
+                        .font(.system(size: 9, weight: .semibold, design: .monospaced))
+                        .foregroundStyle(intakeColor)
+                        .padding(.horizontal, 4).padding(.vertical, 1)
+                        .background(Color(.selectedSurface, scheme: colorScheme), in: Capsule())
+                        .position(x: sp.x + sz.width/2*s*0.5 + 10,
+                                  y: (tail.y + sp.y - sz.height/2*s) / 2)
+                        .allowsHitTesting(false)
+                }
+
+                // Tap target — selects the compartment
+                Color.clear
+                    .frame(width: 44, height: max(44, len))
+                    .contentShape(Rectangle())
+                    .position(x: sp.x, y: tail.y + len/2)
+                    .highPriorityGesture(TapGesture().onEnded {
+                        onSelectCompartment(comp.id)
+                    })
+            }
+
+            // ── Links — one shape for all their lines and one for their heads: a view for each
+            // made a large model's every move rebuild hundreds. The ways back are shapes of their
+            // own, over the ways there, so a pair linked both ways stands out darker ──
+            let plain = links.filter { !$0.isSelected }
+            let back = waysBack(plain)
+            arrows(plain.filter { !back.contains($0.id) }, width: 1.4, color: Color.primary.opacity(0.5))
+            arrows(plain.filter { back.contains($0.id) }, width: 1.4, color: Color.primary.opacity(0.5))
+            ForEach(links.filter(\.isSelected)) { arrows([$0], width: 2, color: $0.fromTint.indicator(dark: isDark)) }
+
+            // ── K labels ──────────────────────────────────────────────────
+            ForEach(links.filter { showKValues || $0.isSelected }) { link in
+                let mid = middle(of: link)
+                Text("K\(link.id + 1)")
+                    .font(.system(size: 9, weight: .semibold, design: .monospaced))
+                    .foregroundStyle(link.isSelected
+                                     ? link.fromTint.indicator(dark: isDark)
+                                     : Color(.inkMuted, scheme: colorScheme))
+                    .padding(.horizontal, 4).padding(.vertical, 1)
+                    .background(Color(.selectedSurface, scheme: colorScheme), in: Capsule())
+                    .position(x: mid.x, y: mid.y - 12)
+                    .allowsHitTesting(false)
+            }
+
+            // ── Link tap targets — one area made of all of them; the nearest link is the one tapped ──
+            Color.clear
+                .contentShape(targets)
+                .highPriorityGesture(SpatialTapGesture().onEnded { tap in
+                    // Backwards, so of a pair linked both ways it's the later link, the one on top.
+                    let nearest = links.reversed().min { distance(tap.location, middle(of: $0)) < distance(tap.location, middle(of: $1)) }
+                    if let nearest { onSelectLink(nearest.id) }
+                })
+
+            // ── Compartment nodes — screen-space positioning ───────────────
+            // One container for every node: a single glass render pass, and nodes dragged
+            // over each other fuse into one piece of glass.
+            GlassEffectContainer(spacing: 6) {
+            ZStack {
+            ForEach(nodes) { comp in
+                let sz = size(comp.box)
+                let sp = place(comp.box)
+                CompartmentNode(
+                    comp: comp, size: sz, scale: s,
+                    isDragging: dragOrigin?.id == comp.id, colorScheme: colorScheme
+                )
+                    // The node's own rounded shape is its touch area. Attached after
+                    // `.position` (which fills the whole canvas) every node competed for every
+                    // touch: overlapping nodes moved together and drags fought the pan.
+                    .contentShape(RoundedRectangle(cornerRadius: 14 * s, style: .continuous))
+                    // One gesture for tap and drag: a tap gesture beside the drag made every
+                    // drag wait for the tap to fail (~200 ms) before the node moved. A release
+                    // that never travelled 4 pt is the tap. High priority so a touch that
+                    // starts on a node drags it rather than panning; measured in the canvas'
+                    // space, which doesn't move with the node.
+                    .highPriorityGesture(
+                        DragGesture(minimumDistance: 0, coordinateSpace: .named(space))
+                            .onChanged { val in
+                                let drag = dragOrigin.flatMap { $0.id == comp.id ? $0 : nil }
+                                guard drag != nil || hypot(val.translation.width, val.translation.height) >= 4 else { return }
+                                let ox2 = drag?.x ?? comp.box.center.x
+                                let oy2 = drag?.y ?? comp.box.center.y
+                                if drag == nil { onBeginCompartmentDrag(comp.id, comp.box.center.x, comp.box.center.y) }
+                                // translation is in screen units; divide by scale → canvas units
+                                onMoveCompartment(
+                                    comp.id,
+                                    ox2 + Double(val.translation.width  / s),
+                                    oy2 + Double(val.translation.height / s)
+                                )
+                            }
+                            .onEnded { val in
+                                if hypot(val.translation.width, val.translation.height) < 4 {
+                                    onSelectCompartment(comp.id)
+                                } else {
+                                    onEndCompartmentDrag()
+                                }
+                            }
+                    )
+                    // Drawing order stays the model's: reordering glass inside the container
+                    // re-inserts it, which played the shrink-and-grow transition on drag start.
+                    .position(x: sp.x, y: sp.y)
+            }
+            }
+            .frame(width: viewSize.width, height: viewSize.height)
+            }
+        }
+    }
+
+    @ViewBuilder
+    private func arrows(_ links: [EditorFeature.CanvasLink], width: CGFloat, color: Color) -> some View {
+        links.reduce(into: Path()) { path, link in
+            path.addPath(screenArrowLine(from: place(link.from), to: place(link.to), srcSize: size(link.from), dstSize: size(link.to), scale: scale))
+        }
+        .stroke(color, style: StrokeStyle(lineWidth: width * lineScale(scale), lineCap: .round))
+        .allowsHitTesting(false)
+        links.reduce(into: Path()) { path, link in
+            path.addPath(screenArrowHead(from: place(link.from), to: place(link.to), dstSize: size(link.to), scale: scale))
+        }
+        .fill(color)
+        .allowsHitTesting(false)
+    }
+
+    /// The links between two compartments an earlier one already joins.
+    private func waysBack(_ links: [EditorFeature.CanvasLink]) -> Set<Int> {
+        links.reduce(into: (joined: Set<[Double]>(), back: Set<Int>())) { seen, link in
+            let ends = [[link.from.center.x, link.from.center.y], [link.to.center.x, link.to.center.y]]
+            let pair = ends.sorted { $0.lexicographicallyPrecedes($1) }.flatMap { $0 }
+            if !seen.joined.insert(pair).inserted { seen.back.insert(link.id) }
+        }.back
+    }
+
+    private func middle(of link: EditorFeature.CanvasLink) -> CGPoint {
+        let from = place(link.from), to = place(link.to)
+        return CGPoint(x: (from.x + to.x) / 2, y: (from.y + to.y) / 2)
+    }
+
+    private func distance(_ a: CGPoint, _ b: CGPoint) -> CGFloat { hypot(a.x - b.x, a.y - b.y) }
+
+    /// A 44-point square on the middle of every link.
+    private var targets: Path {
+        links.reduce(into: Path()) { path, link in
+            let mid = middle(of: link)
+            path.addRect(CGRect(x: mid.x - 22, y: mid.y - 22, width: 44, height: 44))
+        }
+    }
+
     // MARK: - Helpers
 
     /// Arrowheads follow the zoom, within limits, so they neither swamp a zoomed-out model nor
@@ -254,25 +308,12 @@ struct CompartmentCanvasView: View {
     /// Lines thin out zoomed out, down to half width, and never thicken.
     private func lineScale(_ s: CGFloat) -> CGFloat { min(1, max(0.5, s)) }
 
-    private static let canvasSpace = "compartmentCanvas"
-
-    /// Converts a canvas-space point to screen-space.
-    private func screenPt(_ p: CGPoint, hw: CGFloat, hh: CGFloat,
-                           s: CGFloat, ox: CGFloat, oy: CGFloat) -> CGPoint {
-        CGPoint(x: (p.x - 450) * s + hw + ox,
-                y: (p.y - 310) * s + hh + oy)
+    /// Where a box's centre is on the screen, before the pan.
+    private func place(_ box: EditorFeature.CanvasBox) -> CGPoint {
+        CGPoint(x: (box.center.x - 450) * scale + viewSize.width / 2, y: (box.center.y - 310) * scale + viewSize.height / 2)
     }
 
-    /// A box's centre and size, in canvas units (before scale).
-    private func center(_ box: EditorFeature.CanvasBox) -> CGPoint { CGPoint(x: box.center.x, y: box.center.y) }
     private func size(_ box: EditorFeature.CanvasBox) -> CGSize { CGSize(width: box.width, height: box.height) }
-
-    private func isLinkVisible(_ link: EditorFeature.CanvasLink, in vp: CGRect) -> Bool {
-        let f = center(link.from), t = center(link.to)
-        let bb = CGRect(x: min(f.x,t.x)-20, y: min(f.y,t.y)-20,
-                        width: abs(t.x-f.x)+40, height: abs(t.y-f.y)+40)
-        return vp.insetBy(dx: -100, dy: -100).intersects(bb)
-    }
 
     // MARK: - Arrow geometry (screen-space, correct rectangle intersection)
 
@@ -315,7 +356,6 @@ struct CompartmentCanvasView: View {
         return p
     }
 }
-
 // MARK: - CompartmentNode
 
 private struct CompartmentNode: View {
