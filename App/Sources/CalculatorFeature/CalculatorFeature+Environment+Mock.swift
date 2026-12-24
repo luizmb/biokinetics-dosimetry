@@ -4,7 +4,6 @@ import Foundation
 /// Use these in unit tests and SwiftUI previews instead of inline closures.
 #if DEBUG
 import AppDomain
-import Darwin      // exp
 import Domain      // CompartmentalModel, BiokineticsSimulationPlan
 import ReactiveConcurrency
 import FP          // DeferredTask

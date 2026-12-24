@@ -1,4 +1,6 @@
+#if canImport(SwiftUI)
 import Vitral
+#endif
 
 /// What a model's editor canvas sits on. A document can keep its own (`ModelDocument.backdrop`);
 /// without one it gets its field's (`ModelField.backdrop`). Graph paper is the only one that moves
@@ -24,9 +26,12 @@ public enum EditorBackdrop: String, Codable, CaseIterable, Hashable, Sendable {
         case .fractal: "Fractal"
         }
     }
+}
 
+#if canImport(SwiftUI)
+public extension EditorBackdrop {
     /// The Vitral backdrop it draws; graph paper here at rest (the canvas slides its own).
-    public var style: BackdropStyle {
+    var style: BackdropStyle {
         switch self {
         case .graphPaper: .grid()
         case .dots: .dots()
@@ -44,6 +49,7 @@ public enum EditorBackdrop: String, Codable, CaseIterable, Hashable, Sendable {
         }
     }
 }
+#endif
 
 public extension ModelField {
     /// The backdrop a model in this field gets unless it keeps its own.

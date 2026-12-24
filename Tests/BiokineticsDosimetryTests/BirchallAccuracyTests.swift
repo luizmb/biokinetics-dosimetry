@@ -43,7 +43,7 @@ struct BirchallAccuracyTests {
         }
     }
 
-    #if arch(x86_64) && !os(Windows)
+    #if arch(x86_64) && !os(Windows) && !os(Android)
     /// Regenerates the fixture (x86_64 only: `Float80` doesn't exist on arm64).
     /// `RECORD_FLOAT80_REFERENCE=1 swift test --filter BirchallAccuracyTests`
     @Test(.enabled(if: ProcessInfo.processInfo.environment["RECORD_FLOAT80_REFERENCE"] != nil))
@@ -76,7 +76,7 @@ func uraniumModel() throws -> CompartmentalModel {
         .updatingCompartment(id: "4") { $0.with(intake: true, fraction: 1.0) }
 }
 
-#if arch(x86_64) && !os(Windows)
+#if arch(x86_64) && !os(Windows) && !os(Android)
 /// Just enough dense `Float80` linear algebra for the reference: row-major, square.
 private struct Float80Matrix {
     var entries: [Float80]

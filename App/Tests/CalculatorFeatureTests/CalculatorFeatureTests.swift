@@ -1,3 +1,4 @@
+import Foundation
 import AppDomain
 import CalculatorFeature
 import Domain
@@ -5,6 +6,10 @@ import Solver
 import SwiftRex
 import SwiftRexTesting
 import Testing
+import Localization
+
+/// What a text says in English.
+private let english = L.localizer(Locale(identifier: "en_US"))
 
 // MARK: - Behavior tests
 
@@ -208,7 +213,7 @@ struct CalculatorFeatureBehaviorTests {
         }
         let vs = CalculatorFeature.mapState(env)(s.state)
         #expect(vs.remedies == [.useAutomaticBudget, .useBirchall])
-        #expect(vs.error.map { String(localized: $0) }?.hasPrefix("RK45 stopped at 40.0 of 200 d") == true)
+        #expect(vs.error.map { english($0) }?.hasPrefix("RK45 stopped at 40.0 of 200 d") == true)
     }
 
     /// What ran before the stop becomes the results, marked as partial: the chart, the report
@@ -230,7 +235,7 @@ struct CalculatorFeatureBehaviorTests {
         #expect(vs.reportRows.count == 2)
         #expect(vs.csvExportInput?.note?.hasPrefix("Partial run: stopped at") == true)
         #expect(vs.pdfExportInput?.note == vs.csvExportInput?.note)
-        #expect(vs.error.map { String(localized: $0) }?.contains("the results cover the time it reached") == true)
+        #expect(vs.error.map { english($0) }?.contains("the results cover the time it reached") == true)
     }
 
     @Test func aStopWithNothingComputedHasNoResults() {
@@ -265,7 +270,7 @@ struct CalculatorFeatureBehaviorTests {
         state.solver = .rungeKutta4(stepSize: 50)
         let vs = CalculatorFeature.mapState(env)(state)
         #expect(vs.integrationStepIsUnstable)
-        #expect(vs.integrationStepHint.map { String(localized: $0) }?.hasPrefix("Stable below") == true)
+        #expect(vs.integrationStepHint.map { english($0) }?.hasPrefix("Stable below") == true)
         state.solver = .rungeKutta4(stepSize: 0.01)
         #expect(!CalculatorFeature.mapState(env)(state).integrationStepIsUnstable)
     }
@@ -276,7 +281,7 @@ struct CalculatorFeatureBehaviorTests {
         state.solver = .rungeKutta45(tolerance: 1e-13, budget: .automatic)
         let automatic = CalculatorFeature.mapState(env)(state)
         #expect(automatic.stepBudgetWarning == nil)
-        #expect(automatic.stepBudgetHint.map { String(localized: $0) }?.hasPrefix("This model needs about") == true)
+        #expect(automatic.stepBudgetHint.map { english($0) }?.hasPrefix("This model needs about") == true)
         state.finalDay = 1_000_000
         state.solver = .rungeKutta45(tolerance: 1e-13, budget: .manual(stepsPerDay: 0))
         #expect(CalculatorFeature.mapState(env)(state).stepBudgetWarning != nil)
@@ -331,9 +336,9 @@ struct CalculatorFeatureBehaviorTests {
     @Test func solverFailuresReadAsAdvice() {
         let format: (Double, Int) -> String = { value, digits in String(format: "%.\(digits)f", value) }
         let days = ModelField.generic.units
-        #expect(String(localized: CalculatorFeature.message(for: .unstableStep(step: 1, stableLimit: 0.0627), format: format, units: days))
+        #expect(english(CalculatorFeature.message(for: .unstableStep(step: 1, stableLimit: 0.0627), format: format, units: days))
             == "An RK4 step of 1.0000 d is unstable for this model. Use a step below 0.063 d, or Birchall.")
-        #expect(String(localized: CalculatorFeature.message(
+        #expect(english(CalculatorFeature.message(
             for: .stepBudgetExhausted(reachedDay: 835.9, finalDay: 1001, steps: 900, partial: []), format: format, units: days
         )) == "RK45 stopped at 835.9 of 1001 d after 900 steps. Raise the step budget, or use Birchall.")
     }
@@ -341,7 +346,7 @@ struct CalculatorFeatureBehaviorTests {
     /// The solver reports days; a field that works in hours reads hours.
     @Test func solverFailuresReadInTheFieldsUnit() {
         let format: (Double, Int) -> String = { value, digits in String(format: "%.\(digits)f", value) }
-        #expect(String(localized: CalculatorFeature.message(
+        #expect(english(CalculatorFeature.message(
             for: .stepUnderflow(day: 0.5, partial: []), format: format, units: ModelField.pharmacology.units
         )) == "RK45 could not take a step at 12.0 h. Use Birchall for this model.")
     }

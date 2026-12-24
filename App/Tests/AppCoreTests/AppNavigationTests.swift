@@ -191,6 +191,7 @@ struct AppNavigationTests {
         #expect(state == AppState())
     }
 
+    #if canImport(SwiftUI)
     /// The bug that made every push a silent no-op on screen.
     ///
     /// `Store` is a plain `final class` and `StoreType.state` an ordinary protocol requirement, so a view
@@ -215,4 +216,5 @@ struct AppNavigationTests {
         #expect(invalidated.isSet, "SwiftUI would never re-render the NavigationStack, so no push would appear")
         #expect(viewStore.state.routes.value == [AppRoute.editor])
     }
+    #endif
 }

@@ -1,3 +1,4 @@
+#if canImport(SwiftUI)
 import AppDomain
 import SwiftUI
 import Localization
@@ -96,3 +97,4 @@ struct NewDocumentSheet: View {
         .presentationDragIndicator(.visible)
     }
 }
+#endif

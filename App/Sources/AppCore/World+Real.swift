@@ -19,13 +19,23 @@ extension World {
     @MainActor public static func real(window: UIWindow) -> Self {
         // The person's locale, read once, here at the boundary. A snapshot, not `autoupdatingCurrent`: that one
         // changes under whoever holds it, and what's written has to match what's read.
-        real(deviceTraits: { traits(of: window) }, locale: .current)
+        real(deviceTraits: { traits(of: window) }, locale: .current, localized: L.localizer(.current), documents: userDocuments)
     }
     #endif
 
     /// Every number the app writes or reads, and every text its effects and projections make, goes through a
     /// function made here from `locale`; nothing below the world holds it.
-    static func real(deviceTraits: @escaping @Sendable () -> Publisher<DeviceTraits, Never>, locale: Locale) -> Self {
+    ///
+    /// The parameters are what each platform has its own way to know.
+    /// - Parameters:
+    ///   - localized: The texts, in `locale`'s language.
+    ///   - documents: The folder the app may keep files in.
+    public static func real(
+        deviceTraits: @escaping @Sendable () -> Publisher<DeviceTraits, Never>,
+        locale: Locale,
+        localized: @escaping Localizer,
+        documents: @escaping @Sendable () -> Result<URL, PersistenceError>
+    ) -> Self {
         let encoder = JSONEncoder()
         encoder.outputFormatting = [.prettyPrinted, .sortedKeys]
         encoder.dateEncodingStrategy = .iso8601
@@ -46,12 +56,12 @@ extension World {
             formatScientific: localeFormatScientific(locale),
             formatInteger: { $0.formatted(.number.locale(locale)) },
             formatSignificant: { $0.formatted(.number.precision(.significantDigits(1 ... 4)).locale(locale)) },
-            localized:    L.localizer(locale),
+            localized:    localized,
             deviceTraits: deviceTraits,
             solver:       { plan, model in Solver.solve(plan: plan, model: model).map { $0.mapError { $0 as Error } }.eraseToThrowingPublisher() },
             saveDocument: { doc in
                 fileAccess {
-                    let dir = try biokineticsDocs()
+                    let dir = try biokineticsDocs(in: documents)
                     let data = try encoder.encode(doc)
                     try data.write(to: dir.appendingPathComponent("\(doc.id).json"),
                                    options: .atomic)
@@ -59,7 +69,7 @@ extension World {
             },
             loadAllDocuments: {
                 fileAccess {
-                    let dir = try biokineticsDocs()
+                    let dir = try biokineticsDocs(in: documents)
                     let urls = try FileManager.default
                         .contentsOfDirectory(at: dir, includingPropertiesForKeys: nil)
                         .filter { $0.pathExtension == "json" }
@@ -75,7 +85,7 @@ extension World {
             },
             deleteDocument: { id in
                 fileAccess {
-                    let file = try biokineticsDocs().appendingPathComponent("\(id).json")
+                    let file = try biokineticsDocs(in: documents).appendingPathComponent("\(id).json")
                     guard FileManager.default.fileExists(atPath: file.path) else { return }
                     try FileManager.default.removeItem(at: file)
                 }
@@ -133,14 +143,7 @@ private let liveSeedId: @Sendable (String) -> UUID = { key in
 // MARK: - Locale-aware number helpers
 
 private func localeFormatDouble(_ locale: Locale) -> @Sendable (Double, Int) -> String {
-    { value, dp in
-        let f = NumberFormatter()
-        f.locale = locale
-        f.numberStyle = .decimal
-        f.minimumFractionDigits = dp
-        f.maximumFractionDigits = dp
-        return f.string(from: NSNumber(value: value)) ?? String(value)
-    }
+    { value, places in value.formatted(.number.precision(.fractionLength(places)).locale(locale)) }
 }
 
 /// `value` in scientific notation, the mantissa with `places` decimals in the locale: 1.23e-05
@@ -163,12 +166,16 @@ private func fileAccess<A: Sendable>(_ work: @escaping @Sendable () throws -> A)
     .future { Result(catching: work).mapError { PersistenceError.fileSystemFailed($0.localizedDescription) } }
 }
 
-private func biokineticsDocs() throws -> URL {
-    let docs = try FileManager.default.url(
-        for: .documentDirectory, in: .userDomainMask,
-        appropriateFor: nil, create: true
-    )
-    let dir = docs.appendingPathComponent("Biokinetics", isDirectory: true)
+#if os(iOS)
+/// The person's Documents folder.
+@Sendable private func userDocuments() -> Result<URL, PersistenceError> {
+    Result { try FileManager.default.url(for: .documentDirectory, in: .userDomainMask, appropriateFor: nil, create: true) }
+        .mapError { .fileSystemFailed($0.localizedDescription) }
+}
+#endif
+
+private func biokineticsDocs(in documents: () -> Result<URL, PersistenceError>) throws -> URL {
+    let dir = try documents().get().appendingPathComponent("Biokinetics", isDirectory: true)
     try FileManager.default.createDirectory(at: dir,
                                              withIntermediateDirectories: true,
                                              attributes: nil)

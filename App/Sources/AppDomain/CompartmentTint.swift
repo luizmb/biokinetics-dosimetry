@@ -1,5 +1,7 @@
+#if canImport(SwiftUI)
 import SwiftUI
 import Vitral
+#endif
 
 // MARK: - SwatchColor
 //
@@ -24,39 +26,49 @@ public enum SwatchColor: String, CaseIterable, Codable, Hashable, Sendable {
         case .ochre:    55
         }
     }
+}
 
+// MARK: - Back-compat typealias
+//
+// All existing code that still says `CompartmentTint` continues to compile
+// without source changes.  Migrate call sites to `SwatchColor` incrementally.
+
+public typealias CompartmentTint = SwatchColor
+
+#if canImport(SwiftUI)
+public extension SwatchColor {
     // MARK: - Generic color roles
 
     /// Filled background of a swatch chip / node body.
-    public func background(dark: Bool = false) -> Color {
+    func background(dark: Bool = false) -> Color {
         Color(hue: hue / 360,
               saturation: dark ? 0.14 : 0.10,
               brightness: dark ? 0.36 : 0.97)
     }
 
     /// Stroke / border around the swatch chip.
-    public func border(dark: Bool = false) -> Color {
+    func border(dark: Bool = false) -> Color {
         Color(hue: hue / 360,
               saturation: dark ? 0.30 : 0.32,
               brightness: dark ? 0.60 : 0.70)
     }
 
     /// Small indicator dot or badge fill.
-    public func indicator(dark: Bool = false) -> Color {
+    func indicator(dark: Bool = false) -> Color {
         Color(hue: hue / 360,
               saturation: dark ? 0.28 : 0.36,
               brightness: dark ? 0.52 : 0.50)
     }
 
     /// Text rendered on top of the `background` fill.
-    public func foreground(dark: Bool = false) -> Color {
+    func foreground(dark: Bool = false) -> Color {
         Color(hue: hue / 360,
               saturation: dark ? 0.04 : 0.22,
               brightness: dark ? 0.94 : 0.24)
     }
 
     /// Soft halo shown when this swatch is selected.
-    public func selectionGlow(dark: Bool = false) -> Color {
+    func selectionGlow(dark: Bool = false) -> Color {
         Color(hue: hue / 360, saturation: 0.45, brightness: dark ? 0.65 : 0.55)
             .opacity(0.35)
     }
@@ -64,7 +76,7 @@ public enum SwatchColor: String, CaseIterable, Codable, Hashable, Sendable {
     // MARK: - Canvas gradient
 
     /// Three-stop vertical gradient for a glass-tile node body.
-    public func surfaceGradient(dark: Bool = false) -> LinearGradient {
+    func surfaceGradient(dark: Bool = false) -> LinearGradient {
         let top    = Color(hue: hue / 360, saturation: dark ? 0.18 : 0.06, brightness: dark ? 0.50 : 0.98)
         let middle = Color(hue: hue / 360, saturation: dark ? 0.16 : 0.10, brightness: dark ? 0.38 : 0.93)
         let bottom = Color(hue: hue / 360, saturation: dark ? 0.14 : 0.14, brightness: dark ? 0.26 : 0.86)
@@ -75,15 +87,7 @@ public enum SwatchColor: String, CaseIterable, Codable, Hashable, Sendable {
             startPoint: .top, endPoint: .bottom
         )
     }
-
 }
-
-// MARK: - Back-compat typealias
-//
-// All existing code that still says `CompartmentTint` continues to compile
-// without source changes.  Migrate call sites to `SwatchColor` incrementally.
-
-public typealias CompartmentTint = SwatchColor
 
 // MARK: - Tokens
 //
@@ -122,3 +126,4 @@ public extension SwatchColor {
         }
     }
 }
+#endif

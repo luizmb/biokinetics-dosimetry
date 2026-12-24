@@ -5,7 +5,6 @@ import FP
 import Foundation
 import Localization
 import SwiftRexArchitecture
-import SwiftUI
 
 // MARK: - HomeModule (public namespace — non-generic so @Lenses / @Prisms can expand)
 

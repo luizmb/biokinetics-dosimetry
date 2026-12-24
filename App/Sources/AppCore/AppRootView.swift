@@ -1,3 +1,4 @@
+#if canImport(SwiftUI)
 import AppDomain
 import SwiftRex
 import SwiftRexArchitecture
@@ -59,3 +60,4 @@ struct ShellState: Equatable {
         scheme = state.traits.isDark ? .dark : .light
     }
 }
+#endif

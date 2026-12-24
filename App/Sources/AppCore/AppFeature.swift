@@ -1,3 +1,4 @@
+import Foundation
 import AppDomain
 import CalculatorFeature
 import CoreFP
@@ -8,7 +9,9 @@ import HomeFeature
 import SwiftRex
 import SwiftRexArchitecture
 import SwiftRexOperators
+#if canImport(SwiftUI)
 import SwiftUI
+#endif
 
 // MARK: - AppFeature
 
@@ -73,10 +76,12 @@ public enum AppFeature {
     // and the root view also needs its router. This is the one place holding the `World`, so it is the
     // one place that can build a router — and the `World` goes no further.
 
+    #if canImport(SwiftUI)
     @MainActor
     public static func view(store: any StoreType<Action, State>, environment: World) -> some View {
         AppRootView(store: store, router: AppRouter(world: environment))
     }
+    #endif
 
     // MARK: - Behavior
 

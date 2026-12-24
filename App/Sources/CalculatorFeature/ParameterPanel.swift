@@ -1,3 +1,4 @@
+#if canImport(SwiftUI)
 import AppDomain
 import Domain
 import SwiftUI
@@ -314,3 +315,4 @@ struct ReportContent: View {
             .padding(.horizontal, 8).padding(.vertical, 4)
     }
 }
+#endif

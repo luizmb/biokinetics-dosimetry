@@ -1,3 +1,4 @@
+#if canImport(SwiftUI)
 import AppDomain
 import SwiftUI
 import Vitral
@@ -24,8 +25,8 @@ struct CompartmentCanvasView: View {
     var onEndCanvasTouches:     () -> Void
     var onSetCanvasTransform:   (Double, Double, Double) -> Void
 
-    private var colorScheme: ColorScheme { state.colorScheme }
-    private var isDark: Bool { colorScheme == .dark }
+    private var isDark: Bool { state.isDark }
+    private var colorScheme: ColorScheme { ColorScheme(isDark: isDark) }
     private var scale: CGFloat { CGFloat(state.scale) }
 
     var body: some View {
@@ -451,4 +452,5 @@ private enum TrackpadTouch {
     static let pinchLeft = -2
     static let pinchRight = -3
 }
+#endif
 #endif

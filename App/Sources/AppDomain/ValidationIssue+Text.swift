@@ -1,7 +1,6 @@
 import Domain
 import Foundation
 import Localization
-import SwiftUI
 
 public extension CompartmentalModel.ValidationIssue {
     /// What the issue says, in the reader's language, a number in it written by `number` (the

@@ -1,3 +1,4 @@
+#if canImport(SwiftUI)
 import AppDomain
 import SwiftRexArchitecture
 import SwiftUI
@@ -37,7 +38,7 @@ public struct HomeView: View {
                 default:     viewStore.dispatch(.importXML(data))
                 }
             },
-            colorScheme: viewStore.state.colorScheme.value,
+            colorScheme: ColorScheme(isDark: viewStore.state.isDark),
             isCompact: viewStore.state.isCompact
         )
     }
@@ -511,3 +512,4 @@ private extension ToolbarItemPlacement {
         #endif
     }
 }
+#endif

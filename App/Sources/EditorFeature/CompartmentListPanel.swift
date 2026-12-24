@@ -1,3 +1,4 @@
+#if canImport(SwiftUI)
 import AppDomain
 import SwiftUI
 import Localization
@@ -195,4 +196,4 @@ struct EditorModelListPanel: View {
             .background(.quaternary, in: Capsule())
     }
 }
-
+#endif

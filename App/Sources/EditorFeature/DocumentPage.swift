@@ -1,3 +1,4 @@
+#if canImport(SwiftUI)
 import AppDomain
 import Domain
 import SwiftUI
@@ -268,3 +269,4 @@ struct EditorDocumentPage: View {
         }
     }
 }
+#endif

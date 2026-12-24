@@ -1,3 +1,4 @@
+#if canImport(SwiftUI)
 import SwiftUI
 
 // MARK: - Cross-platform Color shims
@@ -81,3 +82,11 @@ public extension ToolbarItemPlacement {
         #endif
     }
 }
+
+public extension ColorScheme {
+    /// SwiftUI's word for a view state's `isDark`.
+    init(isDark: Bool) {
+        self = isDark ? .dark : .light
+    }
+}
+#endif
