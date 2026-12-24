@@ -21,7 +21,7 @@ let package = Package(
         .package(url: "https://github.com/luizmb/ReactiveConcurrency.git", from: "3.1.0"),
         .package(url: "https://github.com/luizmb/FP.git", from: "4.1.0"),
         .package(url: "https://github.com/CoreOffice/XMLCoder.git", from: "0.17.0"),
-        .package(url: "https://github.com/luizmb/Vitral.git", branch: "main"),
+        .package(url: "https://github.com/luizmb/Vitral.git", from: "0.7.1"),
     ],
     targets: [
 

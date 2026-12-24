@@ -1,5 +1,5 @@
 {
-  "originHash" : "d12df8d3f264f700bd84115728976c8d1e7ef729e14d96b1f66fae6e672a0062",
+  "originHash" : "ce845e995c8c2a02303eb5ea1be102af3aa7fd218a5dce76a6eefda80f55c91b",
   "pins" : [
     {
       "identity" : "fp",
@@ -60,8 +60,8 @@
       "kind" : "remoteSourceControl",
       "location" : "https://github.com/luizmb/Vitral.git",
       "state" : {
-        "branch" : "main",
-        "revision" : "9020dcb62d58eb065192bce51d0ee2a536cee949"
+        "revision" : "9020dcb62d58eb065192bce51d0ee2a536cee949",
+        "version" : "0.7.1"
       }
     },
     {
