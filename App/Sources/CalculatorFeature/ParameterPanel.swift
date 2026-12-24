@@ -241,7 +241,8 @@ struct ReportContent: View {
     let words: FieldWords
     let isCompact: Bool
 
-
+    /// Room for a value on one line, a three-digit exponent included.
+    private static let dataColumn: CGFloat = 136
 
     var body: some View {
         if reportRows.isEmpty {
@@ -306,12 +307,12 @@ struct ReportContent: View {
     }
     private func headerCell(_ text: String) -> some View {
         Text(text).font(TypeToken.sectionLabel).lineLimit(1)
-            .frame(width: 120, alignment: .trailing)
+            .frame(width: Self.dataColumn, alignment: .trailing)
             .padding(.horizontal, 8).padding(.vertical, 6)
     }
     private func dataCell(_ text: String) -> some View {
-        Text(text).foregroundStyle(.inkMuted)
-            .frame(width: 120, alignment: .trailing)
+        Text(text).foregroundStyle(.inkMuted).lineLimit(1)
+            .frame(width: Self.dataColumn, alignment: .trailing)
             .padding(.horizontal, 8).padding(.vertical, 4)
     }
 }
