@@ -175,6 +175,8 @@ jobs:
           sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
 
       - name: Test on an emulator
+        # The suite takes a minute or two: a screen that never goes idle would hold it until the job's own limit.
+        timeout-minutes: 25
         uses: reactivecircus/android-emulator-runner@v2
         with:
           api-level: 28
@@ -182,14 +184,19 @@ jobs:
           profile: pixel_2
           emulator-options: -no-window -noaudio -no-boot-anim -no-snapshot
           working-directory: Android
-          script: ./gradlew --no-daemon :app:connectedDebugAndroidTest
+          script: |
+            adb logcat -c
+            nohup adb logcat > $RUNNER_TEMP/logcat.txt 2>&1 &
+            ./gradlew --no-daemon :app:connectedDebugAndroidTest
 
       - name: Upload test reports
         if: failure()
         uses: actions/upload-artifact@v4
         with:
           name: android-app-reports
-          path: Android/app/build/reports
+          path: |
+            Android/app/build/reports
+            ${{ runner.temp }}/logcat.txt
           retention-days: 7
 
   # The references are recorded on an Intel Mac, so they are compared on one, with the same Xcode and
