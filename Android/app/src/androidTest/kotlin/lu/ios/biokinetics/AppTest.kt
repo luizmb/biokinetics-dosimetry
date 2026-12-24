@@ -1,5 +1,6 @@
 package lu.ios.biokinetics
 
+import android.os.ParcelFileDescriptor
 import android.view.KeyEvent
 import androidx.annotation.StringRes
 import androidx.compose.ui.geometry.Offset
@@ -63,6 +64,12 @@ abstract class AppTest {
     fun back() {
         InstrumentationRegistry.getInstrumentation().sendKeyDownUpSync(KeyEvent.KEYCODE_BACK)
         compose.waitForIdle()
+    }
+
+    /** Until the keyboard has gone: while it's closing, it still takes the next Back. */
+    fun waitForNoKeyboard() = waitUntil("end of the keyboard") {
+        val shell = InstrumentationRegistry.getInstrumentation().uiAutomation.executeShellCommand("dumpsys input_method")
+        ParcelFileDescriptor.AutoCloseInputStream(shell).bufferedReader().use { "mInputShown=false" in it.readText() }
     }
 
     /** Taps the button that says [action] on the card of [model]. */

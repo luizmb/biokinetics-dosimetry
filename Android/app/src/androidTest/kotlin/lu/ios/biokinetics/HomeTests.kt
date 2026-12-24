@@ -27,6 +27,7 @@ class HomeTests : AppTest() {
         tap(hasText(string(R.string.common_create)))
         waitFor(hasContentDescription(string(R.string.common_inspector)))
         assertTrue(exists(hasText("A model of mine")))
+        waitForNoKeyboard()
         back()
         waitFor(hasContentDescription(string(R.string.home_about)))
         find("A model of mine")
