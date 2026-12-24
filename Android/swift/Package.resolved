@@ -123,8 +123,8 @@
       "kind" : "remoteSourceControl",
       "location" : "https://github.com/luizmb/Vitral.git",
       "state" : {
-        "branch" : "main",
-        "revision" : "9020dcb62d58eb065192bce51d0ee2a536cee949"
+        "revision" : "9020dcb62d58eb065192bce51d0ee2a536cee949",
+        "version" : "0.7.1"
       }
     },
     {
