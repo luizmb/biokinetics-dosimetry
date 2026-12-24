@@ -81,6 +81,8 @@ android {
     lint {
         warningsAsErrors = true
         disable += setOf("GradleDependency", "AndroidGradlePluginVersion", "NewerVersionAvailable", "OldTargetApi")
+        // It only reads processors written out in this file, and `abiFilters` gets them from a property: x86_64 is there.
+        disable += "ChromeOsAbiSupport"
     }
 }
 
