@@ -137,6 +137,13 @@ jobs:
         with:
           distribution: temurin
           java-version: 21
+          # Downloading everything on every run gets the job refused by Maven's server now and then (429).
+          cache: gradle
+          cache-dependency-path: |
+            Android/**/*.gradle.kts
+            Android/gradle/libs.versions.toml
+            Android/gradle/wrapper/gradle-wrapper.properties
+            App/Package.resolved
 
       - name: Install Swift for Android
         uses: skiptools/swift-android-action@v2
