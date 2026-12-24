@@ -145,11 +145,12 @@ jobs:
           run-tests: false
           free-disk-space: true
 
-      # Vitral's manifest asks for a Mac, so SwiftPM doesn't check it out here: its Kotlin half is taken at the same version.
+      # The app's Kotlin half is built from a checkout: the version the Swift half is pinned to.
       - name: Check out Vitral
         run: |
-          version=$(jq -r '.pins[] | select(.identity == "vitral") | .state.version' App/Package.resolved)
-          git clone --quiet --depth 1 --branch "v$version" https://github.com/luizmb/Vitral.git "$RUNNER_TEMP/Vitral"
+          revision=$(jq -r '.pins[] | select(.identity == "vitral") | .state.revision' App/Package.resolved)
+          git clone --quiet https://github.com/luizmb/Vitral.git "$RUNNER_TEMP/Vitral"
+          git -C "$RUNNER_TEMP/Vitral" checkout --quiet "$revision"
 
       - name: Check out the Swift packages
         run: $SWIFT_INSTALLATION/bin/swift package resolve --package-path Android/swift

@@ -1,13 +1,8 @@
 // swift-tools-version: 6.3
 import PackageDescription
 
-// SwiftUI components, for the views alone. Vitral's manifest offers them only on a Mac, so elsewhere they can't even be
-// named; and a Mac building for Android must not link them.
-#if canImport(Darwin)
+// SwiftUI components, for the views alone: a Mac building for Android must not link them.
 let vitral: [Target.Dependency] = [.product(name: "Vitral", package: "Vitral", condition: .when(platforms: [.iOS, .macOS]))]
-#else
-let vitral: [Target.Dependency] = []
-#endif
 
 let package = Package(
     name: "BiokineticsDosimetryApp",
@@ -22,11 +17,11 @@ let package = Package(
     ],
     dependencies: [
         .package(name: "biokinetics-dosimetry", path: ".."),
-        .package(url: "https://github.com/SwiftRex/SwiftRex.git", branch: "feature/android-view-store", traits: ["ReactiveConcurrency"]),
+        .package(url: "https://github.com/SwiftRex/SwiftRex.git", branch: "main", traits: ["ReactiveConcurrency"]),
         .package(url: "https://github.com/luizmb/ReactiveConcurrency.git", from: "3.1.0"),
         .package(url: "https://github.com/luizmb/FP.git", from: "4.1.0"),
         .package(url: "https://github.com/CoreOffice/XMLCoder.git", from: "0.17.0"),
-        .package(url: "https://github.com/luizmb/Vitral.git", from: "0.7.0"),
+        .package(url: "https://github.com/luizmb/Vitral.git", branch: "main"),
     ],
     targets: [
 

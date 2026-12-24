@@ -9,7 +9,7 @@ let package = Package(
     products: [.library(name: "BiokineticsAndroid", type: .dynamic, targets: ["BiokineticsAndroid"])],
     dependencies: [
         .package(name: "App", path: "../../App"),
-        .package(url: "https://github.com/SwiftRex/SwiftRex.git", branch: "feature/android-view-store", traits: ["ReactiveConcurrency"]),
+        .package(url: "https://github.com/SwiftRex/SwiftRex.git", branch: "main", traits: ["ReactiveConcurrency"]),
         .package(url: "https://github.com/swiftlang/swift-java.git", exact: "0.7.0")
     ],
     targets: [
