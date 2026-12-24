@@ -12,10 +12,13 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.WindowInsetsSides
+import androidx.compose.foundation.layout.consumeWindowInsets
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.only
 import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.windowInsetsPadding
@@ -90,13 +93,15 @@ private fun Regular(store: CalculatorStore, page: String, onBack: () -> Unit) = 
     val isPanelOpen by store.select { it.isParameterPanelOpen }
     AnimatedVisibility(isPanelOpen, enter = expandHorizontally() + fadeIn(), exit = shrinkHorizontally() + fadeOut()) {
         Row {
-            Box(Modifier.width(300.dp).fillMaxHeight().parametersGround()) {
-                Parameters(store, Modifier.fillMaxSize().windowInsetsPadding(WindowInsets.safeDrawing), PaddingValues()) { store.dispatch(CalculatorAction.calculate()) }
+            // As wide as on iOS, clear of a camera cutout on its side.
+            Box(Modifier.fillMaxHeight().parametersGround().windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Start + WindowInsetsSides.Vertical)).width(300.dp)) {
+                Parameters(store, Modifier.fillMaxSize(), PaddingValues()) { store.dispatch(CalculatorAction.calculate()) }
             }
             Hairline(orientation = Orientation.Vertical)
         }
     }
-    Box(Modifier.weight(1f).fillMaxHeight()) {
+    val beside = if (isPanelOpen) Modifier.consumeWindowInsets(WindowInsets.safeDrawing.only(WindowInsetsSides.Start)) else Modifier
+    Box(Modifier.weight(1f).fillMaxHeight().then(beside)) {
         Column(Modifier.fillMaxSize().windowInsetsPadding(WindowInsets.safeDrawing)) {
             Bar(store, onBack) {
                 PanelToggle(PanelSide.Start, isPanelOpen, { store.dispatch(CalculatorAction.toggleParameterPanel()) }, stringResource(R.string.calc_parameters))
