@@ -60,6 +60,8 @@ android {
         versionCode = 11
         versionName = "0.4.0"
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
+        // Only what the Swift half is built for: a library's copy for another processor would let the app install there, and crash.
+        ndk { abiFilters += providers.gradleProperty("swift.abis").getOrElse("arm64-v8a,x86_64").split(",") }
     }
     androidResources { generateLocaleConfig = true }
     buildTypes {
