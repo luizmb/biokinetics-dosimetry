@@ -1,5 +1,5 @@
 {
-  "originHash" : "515de219f1b6a07ac50c1ebaccf3c5ca352707f8f35e7d831b2d718b95aff924",
+  "originHash" : "d12df8d3f264f700bd84115728976c8d1e7ef729e14d96b1f66fae6e672a0062",
   "pins" : [
     {
       "identity" : "fp",
@@ -52,7 +52,7 @@
       "location" : "https://github.com/SwiftRex/SwiftRex.git",
       "state" : {
         "branch" : "main",
-        "revision" : "16033868ecdcc31a18f3ba8a6c01a6fa07302933"
+        "revision" : "82895b84be67f41a89b79f5628d30f050df60ecf"
       }
     },
     {
@@ -60,8 +60,8 @@
       "kind" : "remoteSourceControl",
       "location" : "https://github.com/luizmb/Vitral.git",
       "state" : {
-        "revision" : "3cbb5c08beeb2b3d72305d0d0342aca66b340f61",
-        "version" : "0.7.0"
+        "branch" : "main",
+        "revision" : "9020dcb62d58eb065192bce51d0ee2a536cee949"
       }
     },
     {

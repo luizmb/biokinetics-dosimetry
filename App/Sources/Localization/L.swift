@@ -75,6 +75,7 @@ public enum L {
     }
     public enum Common {
         public static var automatic: LocalizedStringKey { "Automatic" }
+        public static var back: LocalizedStringKey { "Back" }
         public static var calculating: LocalizedStringKey { "Calculating…" }
         public static var cancel: LocalizedStringKey { "Cancel" }
         public static var clear: LocalizedStringKey { "Clear" }
@@ -96,6 +97,7 @@ public enum L {
         public static var name: LocalizedStringKey { "Name" }
         public static var none: LocalizedStringKey { "None" }
         public static var send: LocalizedStringKey { "Send" }
+        public static var share: LocalizedStringKey { "Share" }
         public static func time(_ a1: String) -> LocalizedStringKey { "Time (\(a1))" }
         public static var transfers: LocalizedStringKey { "Transfers" }
         public static var tryAgain: LocalizedStringKey { "Try again" }
@@ -178,6 +180,7 @@ public enum L {
     public enum Home {
         public static var about: LocalizedStringKey { "About" }
         public static func copyOf(_ a1: String) -> LocalizedStringKey { "\(a1) (Copy)" }
+        public static var importModel: LocalizedStringKey { "Import" }
         public static var importedCsvModel: LocalizedStringKey { "Imported CSV Model" }
         public static var importedModel: LocalizedStringKey { "Imported Model" }
         public static var loadingDocuments: LocalizedStringKey { "Loading documents…" }
@@ -310,6 +313,7 @@ public enum L {
         }
         public enum Common {
             public static var automatic: LocalizedStringResource { "Automatic" }
+            public static var back: LocalizedStringResource { "Back" }
             public static var calculating: LocalizedStringResource { "Calculating…" }
             public static var cancel: LocalizedStringResource { "Cancel" }
             public static var clear: LocalizedStringResource { "Clear" }
@@ -331,6 +335,7 @@ public enum L {
             public static var name: LocalizedStringResource { "Name" }
             public static var none: LocalizedStringResource { "None" }
             public static var send: LocalizedStringResource { "Send" }
+            public static var share: LocalizedStringResource { "Share" }
             public static func time(_ a1: String) -> LocalizedStringResource { "Time (\(a1))" }
             public static var transfers: LocalizedStringResource { "Transfers" }
             public static var tryAgain: LocalizedStringResource { "Try again" }
@@ -413,6 +418,7 @@ public enum L {
         public enum Home {
             public static var about: LocalizedStringResource { "About" }
             public static func copyOf(_ a1: String) -> LocalizedStringResource { "\(a1) (Copy)" }
+            public static var importModel: LocalizedStringResource { "Import" }
             public static var importedCsvModel: LocalizedStringResource { "Imported CSV Model" }
             public static var importedModel: LocalizedStringResource { "Imported Model" }
             public static var loadingDocuments: LocalizedStringResource { "Loading documents…" }

@@ -124,6 +124,89 @@ jobs:
           android-emulator-options: -no-window -noaudio -no-boot-anim -no-snapshot-load
           free-disk-space: true
 
+  # The Android app itself: the Swift library with its Kotlin classes, the screens, and the suite that drives both on an
+  # emulator. The action is only asked for the Swift toolchain, its Android SDK and the NDK.
+  android-app:
+    name: Android app
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: 21
+          # Downloading everything on every run gets the job refused by Maven's server now and then (429).
+          cache: gradle
+          cache-dependency-path: |
+            Android/**/*.gradle.kts
+            Android/gradle/libs.versions.toml
+            Android/gradle/wrapper/gradle-wrapper.properties
+            App/Package.resolved
+
+      - name: Install Swift for Android
+        uses: skiptools/swift-android-action@v2
+        with:
+          build-package: false
+          run-tests: false
+          free-disk-space: true
+
+      # The app's Kotlin half is built from a checkout: the version the Swift half is pinned to.
+      - name: Check out Vitral
+        run: |
+          revision=$(jq -r '.pins[] | select(.identity == "vitral") | .state.revision' App/Package.resolved)
+          git clone --quiet https://github.com/luizmb/Vitral.git "$RUNNER_TEMP/Vitral"
+          git -C "$RUNNER_TEMP/Vitral" checkout --quiet "$revision"
+
+      - name: Check out the Swift packages
+        run: $SWIFT_INSTALLATION/bin/swift package resolve --package-path Android/swift
+
+      - name: Settings
+        run: |
+          mkdir -p ~/.gradle
+          {
+            echo "swift.command=$SWIFT_INSTALLATION/bin/swift"
+            echo "swift.script=$SWIFT_INSTALLATION/bin/swift"
+            echo "swift.abis=x86_64"
+            echo "swift.configuration=debug"
+            echo "vitral.dir=$RUNNER_TEMP/Vitral"
+          } >> ~/.gradle/gradle.properties
+
+      - name: Build and lint
+        working-directory: Android
+        run: ./gradlew --no-daemon :app:assembleDebug :app:assembleDebugAndroidTest :app:lintDebug
+
+      - name: Allow the emulator to use KVM
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
+
+      - name: Test on an emulator
+        # The suite takes a minute or two: a screen that never goes idle would hold it until the job's own limit.
+        timeout-minutes: 25
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 28
+          arch: x86_64
+          profile: pixel_2
+          emulator-options: -no-window -noaudio -no-boot-anim -no-snapshot
+          working-directory: Android
+          script: |
+            adb logcat -c
+            nohup adb logcat > $RUNNER_TEMP/logcat.txt 2>&1 &
+            ./gradlew --no-daemon :app:connectedDebugAndroidTest
+
+      - name: Upload test reports
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: android-app-reports
+          path: |
+            Android/app/build/reports
+            ${{ runner.temp }}/logcat.txt
+          retention-days: 7
+
   # The references are recorded on an Intel Mac, so they are compared on one, with the same Xcode and
   # iOS: text and glass come out differently on arm64. Only the snapshots run here; the job above
   # does everything else.
