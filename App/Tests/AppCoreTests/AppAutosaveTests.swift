@@ -109,6 +109,18 @@ struct AppAutosaveTests {
         #expect(s.receivedActions.isEmpty, "an unchanged document was written to disk anyway")
     }
 
+    /// A failed import leaves the list as it was, so the document is still a saved one.
+    @Test func aTickAfterAFailedImportWritesNothing() async {
+        var state = editing(.validation)
+        state.home.documents = .failed(error: .dataCorrupted(.init(codingPath: [], debugDescription: "broken")), previous: [.validation])
+        let s = store(initial: state)
+
+        s.dispatch(AppAction.autosaveEditor) { _ in }
+        await s.runEffects()
+
+        #expect(s.receivedActions.isEmpty, "an unchanged document was written to disk anyway")
+    }
+
     /// Home's list is the record of what is on disk, so a document that is *not* in it is unsaved and
     /// must be written — a freshly imported or duplicated document, for instance.
     @Test func aDocumentHomeHasNeverSeenIsWritten() async {

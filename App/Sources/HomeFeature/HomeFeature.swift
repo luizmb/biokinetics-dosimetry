@@ -63,6 +63,8 @@ public enum HomeFeature {
             public var importErrorMessage: String? = nil
             /// The saved models couldn't be read: the screen says so and offers to try again.
             public var isLoadFailed: Bool = false
+            /// Saved models that couldn't be read while others could; 0 when all were.
+            public var unreadableCount: Int = 0
             public var isCreditsSheetOpen: Bool = false
             public var isCreationSheetOpen: Bool = false
             public var draftField: ModelField = .generic
@@ -127,13 +129,14 @@ public enum HomeFeature {
             },
             importErrorMessage: importError,
             isLoadFailed: state.loadFailure != nil,
+            unreadableCount: state.loadFailure == nil ? state.unreadable.count : 0,
             isCreditsSheetOpen: state.isCreditsSheetOpen,
             isCreationSheetOpen: state.isCreationSheetOpen,
             draftField: state.draftField,
             draftName: state.draftName,
             // While the saved models are unread, every sample would look deleted, and restoring write over edited ones.
             restorableSampleCount: state.loadFailure == nil
-                ? state.documents.loaded.map { SeedDocuments.missing(from: $0, idFor: env.seedId).count } ?? 0
+                ? state.documents.loaded.map { SeedDocuments.missing(from: $0, idFor: env.seedId).filter { !state.unreadable.contains($0.id.uuidString) }.count } ?? 0
                 : 0,
             isDark: state.traits.isDark,
             isCompact: state.traits.isCompactWidth
@@ -196,24 +199,27 @@ public enum HomeFeature {
                 return .reduce { $0.draftName = n }
 
             case .loadDocuments:
-                return .reduce { $0.loadFailure = nil }.produce { ctx in
+                // An earlier failure stands until a load works: samples can't be restored before that.
+                return .produce { ctx in
                     ctx.environment.loadAllDocuments().asEffect(Action.loadResult)
                 }
 
             case .loadResult(let result):
-                // What was made before this load: there is some only after one that failed.
+                // What was made before this load: there is some only after one that failed, or read just some of the files.
                 let made = context.stateBefore?.documents.loadedOrPrevious ?? []
-                if case .success(let docs) = result, docs.isEmpty, made.isEmpty {
+                if case .success(let stored) = result, stored.documents.isEmpty, stored.unreadable.isEmpty, made.isEmpty {
                     // First launch: build seeds using injected seedId, then dispatch seedsReady.
-                    return .produce { ctx in
+                    return .reduce { $0.loadFailure = nil; $0.unreadable = [] }.produce { ctx in
                         .just(.seedsReady(SeedDocuments.samples(idFor: ctx.environment.seedId).map { $0.localized { ctx.environment.localized(L.Resource.domain($0)) } }))
                     }
                 }
                 return .reduce { state in
                     switch result {
-                    case .success(let docs):
+                    case .success(let stored):
                         let ids = Set(made.map(\.id))
-                        state.documents = .loaded(made + docs.filter { !ids.contains($0.id) })
+                        state.documents = .loaded(made + stored.documents.filter { !ids.contains($0.id) })
+                        state.loadFailure = nil
+                        state.unreadable = stored.unreadable
                     case .failure(let error):
                         // What's there stays, so the person can still work.
                         state.loadFailure = error
@@ -295,12 +301,11 @@ public enum HomeFeature {
 
             case .saveDocument(let doc):
                 return .reduce { state in
-                    let zoom = Loading<[ModelDocument], DecodingError>.prism.loaded >>> [ModelDocument].ix(id: doc.id)
-                    if zoom.preview(state.documents) != nil {
-                        state.documents = zoom.over(const(doc))(state.documents)
-                    } else {
-                        state.documents = .loaded([doc])
-                    }
+                    // The list is held also while an import runs, and after one that failed.
+                    let held = state.documents.loadedOrPrevious ?? []
+                    state.documents = held.contains { $0.id == doc.id }
+                        ? state.documents.map([ModelDocument].ix(id: doc.id).over(const(doc)))
+                        : .loaded(held + [doc])
                 }
                 .produce { _ in .write(.save(doc)) }
 
@@ -308,10 +313,7 @@ public enum HomeFeature {
                 return duplicateConsequence(id: id, context: context)
 
             case .deleteDocument(let id):
-                return .reduce { state in
-                    guard let loaded = state.documents.loaded else { return }
-                    state.documents = .loaded(loaded.filter(\.id >>> notEquals(id)))
-                }
+                return .reduce { $0.documents = $0.documents.map { $0.filter(\.id >>> notEquals(id)) } }
                 .produce { _ in .write(.delete(id)) }
 
             case .insertDocument(let doc):
@@ -334,7 +336,9 @@ public enum HomeFeature {
 
             case .sampleModelsRestored(let samples):
                 let present = Set((context.stateBefore?.documents.loadedOrPrevious ?? []).map(\.id))
-                let missing = samples.filter { !present.contains($0.id) }
+                let unreadable = context.stateBefore?.unreadable ?? []
+                // A sample whose file couldn't be read isn't missing: the original would be written over it.
+                let missing = samples.filter { !present.contains($0.id) && !unreadable.contains($0.id.uuidString) }
                 return .reduce { state in
                     state.documents = .loaded((state.documents.loadedOrPrevious ?? []) + missing)
                     state.isCreationSheetOpen = false
@@ -359,7 +363,7 @@ public enum HomeFeature {
         id: ModelDocument.ID,
         context: PreReducerContext<State>
     ) -> Reaction<Action, State, Environment> {
-        guard let original = (context.stateBefore ?? State()).documents.loaded?.first(where: { $0.id == id }) else {
+        guard let original = (context.stateBefore ?? State()).documents.loadedOrPrevious?.first(where: { $0.id == id }) else {
             return .reduce { _ in }
         }
         return .produce { ctx in

@@ -70,4 +70,17 @@ struct RestoreSampleModelsTests {
         #expect(store.state.documents.loaded?.first { $0.id == edited.id }?.name == "My edited sample")
         #expect(store.state.documents.loaded?.count == samples.count + 1)
     }
+
+    /// Its file is there and may hold someone's edits: the original must not be written over it.
+    @Test func aSampleWhoseFileCouldNotBeReadIsNotRestored() async throws {
+        let unread = try #require(samples.first), missing = try #require(samples.dropFirst().first)
+        let present = Array(samples.dropFirst(2))
+        var state = HomeFeature.State()
+        state.documents = .loaded(present)
+        state.unreadable = [unread.id.uuidString]
+        #expect(HomeFeature.mapState(env)(state).restorableSampleCount == 1)
+        let store = TestStore(initial: state, behavior: HomeFeature.behavior(), environment: env)
+        store.dispatch(.sampleModelsRestored(samples)) { $0.documents = .loaded(present + [missing]) }
+        await store.runEffects()
+    }
 }

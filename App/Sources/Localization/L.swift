@@ -194,6 +194,7 @@ public enum L {
         public static var sampleModels: LocalizedStringKey { "Sample models" }
         public static var subtitle: LocalizedStringKey { "& Dosimetry" }
         public static var title: LocalizedStringKey { "Biokinetics" }
+        public static func unreadable(_ a1: Int) -> LocalizedStringKey { "\(a1) saved models couldn’t be read. Their files weren’t changed." }
         public static var untitled: LocalizedStringKey { "Untitled" }
     }
     public enum Issues {
@@ -433,6 +434,7 @@ public enum L {
             public static var sampleModels: LocalizedStringResource { "Sample models" }
             public static var subtitle: LocalizedStringResource { "& Dosimetry" }
             public static var title: LocalizedStringResource { "Biokinetics" }
+            public static func unreadable(_ a1: Int) -> LocalizedStringResource { "\(a1) saved models couldn’t be read. Their files weren’t changed." }
             public static var untitled: LocalizedStringResource { "Untitled" }
         }
         public enum Issues {
