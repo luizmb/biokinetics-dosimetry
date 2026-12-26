@@ -73,6 +73,7 @@ fun HomeScreen(app: BiokineticsApp) {
     val isLoading by store.select { it.isLoading }
     val isCompact by store.select { it.isCompact }
     val importError by store.select { it.importError.orNull() }
+    val isSaveFailed by store.select { it.isSaveFailed }
     val isLoadFailed by store.select { it.isLoadFailed }
     val unreadable by store.select { it.unreadableText.orNull() }
     val isPickerOpen by store.select { it.isFilePickerOpen }
@@ -82,7 +83,7 @@ fun HomeScreen(app: BiokineticsApp) {
     // The editor's graph paper, fixed while the cards scroll over it: the glass has lines to bend, and Home and the
     // editor share a look.
     GlassScene(backdrop = { Backdrop(BackdropStyle.Grid(), Modifier.fillMaxSize()) }, Modifier.fillMaxSize()) {
-        Models(cards, isLoading, isCompact, isLoadFailed, unreadable, importError, store::dispatch)
+        Models(cards, isLoading, isCompact, isSaveFailed, isLoadFailed, unreadable, importError, store::dispatch)
         TopBar(store::dispatch)
     }
     ModelFilePicker(isPickerOpen, store::dispatch)
@@ -106,7 +107,7 @@ private fun TopBar(dispatch: (HomeAction) -> Unit) = Row(
 }
 
 @Composable
-private fun Models(cards: List<HomeCard>, isLoading: Boolean, isCompact: Boolean, isLoadFailed: Boolean, unreadable: String?, importError: String?, dispatch: (HomeAction) -> Unit) {
+private fun Models(cards: List<HomeCard>, isLoading: Boolean, isCompact: Boolean, isSaveFailed: Boolean, isLoadFailed: Boolean, unreadable: String?, importError: String?, dispatch: (HomeAction) -> Unit) {
     val insets = WindowInsets.safeDrawing.asPaddingValues()
     val direction = LocalLayoutDirection.current
     val side = if (isCompact) 16.dp else 36.dp
@@ -128,6 +129,15 @@ private fun Models(cards: List<HomeCard>, isLoading: Boolean, isCompact: Boolean
             Column(Modifier.padding(top = 8.dp)) {
                 Text(stringResource(R.string.home_title), Modifier.semantics { heading() }, style = VitralTheme.typography.title.copy(fontSize = 34.sp, lineHeight = 41.sp, fontWeight = FontWeight.Bold))
                 Text(stringResource(R.string.home_subtitle), style = VitralTheme.typography.subtitle, color = VitralTheme.colors.inkMuted)
+            }
+        }
+        if (isSaveFailed) {
+            item("save-failed", { GridItemSpan(maxLineSpan) }) {
+                Banner(
+                    BannerStyle.Error,
+                    Modifier.animateItem(),
+                    trailing = { SecondaryButton({ dispatch(HomeAction.retrySaving()) }, size = ButtonSize.Small) { Text(stringResource(R.string.common_try_again)) } },
+                ) { Text(stringResource(R.string.home_save_failed)) }
             }
         }
         if (isLoadFailed) {

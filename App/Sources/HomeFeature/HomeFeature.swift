@@ -65,6 +65,8 @@ public enum HomeFeature {
             public var isLoadFailed: Bool = false
             /// Saved models that couldn't be read while others could; 0 when all were.
             public var unreadableCount: Int = 0
+            /// Changes that couldn't be written: the screen says so and offers to try again.
+            public var isSaveFailed: Bool = false
             public var isCreditsSheetOpen: Bool = false
             public var isCreationSheetOpen: Bool = false
             public var draftField: ModelField = .generic
@@ -80,6 +82,7 @@ public enum HomeFeature {
 
         public enum ViewAction: Sendable {
             case retryLoading
+            case retrySaving
             case openFilePicker
             case openCredits
             case closeCredits
@@ -130,6 +133,7 @@ public enum HomeFeature {
             importErrorMessage: importError,
             isLoadFailed: state.loadFailure != nil,
             unreadableCount: state.loadFailure == nil ? state.unreadable.count : 0,
+            isSaveFailed: !state.unsaved.isEmpty,
             isCreditsSheetOpen: state.isCreditsSheetOpen,
             isCreationSheetOpen: state.isCreationSheetOpen,
             draftField: state.draftField,
@@ -146,6 +150,7 @@ public enum HomeFeature {
     public static let mapAction = Reader<Environment, @Sendable (ViewAction) -> Action> { _ in { va in
         switch va {
         case .retryLoading:               .loadDocuments
+        case .retrySaving:                .retrySaving
         case .openFilePicker:             .openFilePicker
         case .filePickerDismissed:        .filePickerDismissed
         case .openCredits:                .openCredits
@@ -270,7 +275,14 @@ public enum HomeFeature {
             case .importJSON(let data):
                 return .reduce { $0.filePicker = .loaded(); $0.documents = $0.documents.startLoading() }
                     .produce { ctx in
-                        .just(.importResult(ctx.environment.jsonDecoder.dataDecoder(for: ModelDocument.self)(data)))
+                        // A document of its own: with the file's id it would be written over the one that has it here.
+                        .just(
+                            .importResult(
+                                ctx.environment.jsonDecoder
+                                    .dataDecoder(for: ModelDocument.self)(data)
+                                    .map { $0.copied(as: ctx.environment.newId()) }
+                            )
+                        )
                     }
 
             case .importCSV(let data):
@@ -308,6 +320,17 @@ public enum HomeFeature {
                         : .loaded(held + [doc])
                 }
                 .produce { _ in .write(.save(doc)) }
+
+            case .unsavedChanged(let ids):
+                return .reduce { $0.unsaved = ids }
+
+            case .retrySaving:
+                let held = context.stateBefore?.documents.loadedOrPrevious ?? []
+                let writes = (context.stateBefore?.unsaved ?? []).map { id in
+                    // One that's gone from the list is one whose deletion failed.
+                    held.first { $0.id == id }.map(DocumentWrite.save) ?? .delete(id)
+                }
+                return .produce { _ in writes.map(Effect.write).reduce(Effect.empty, <>) }
 
             case .duplicateDocument(let id):
                 return duplicateConsequence(id: id, context: context)
@@ -367,16 +390,7 @@ public enum HomeFeature {
             return .reduce { _ in }
         }
         return .produce { ctx in
-            let nameOnly = ctx.environment.localized(L.Resource.Home.copyOf(original.name))
-            let copy = ModelDocument(
-                id:          ctx.environment.newId(),
-                name:        nameOnly,
-                description: original.description,
-                field:       original.field,
-                model:       original.model,
-                variants:    original.variants,
-                visuals:     original.visuals
-            )
+            let copy = original.copied(as: ctx.environment.newId(), named: ctx.environment.localized(L.Resource.Home.copyOf(original.name)))
             return .write(.save(copy)) <> .just(.insertDocument(copy))
         }
     }
