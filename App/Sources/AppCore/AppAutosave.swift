@@ -103,6 +103,6 @@ private func flushOnLeavingTheEditor() -> Behavior<AppAction, AppState, World> {
 
 /// The copy of `id` in Home's list — the last value that was persisted, or `nil` if it was never there.
 private func storedDocument(id: ModelDocument.ID, in state: AppState) -> ModelDocument? {
-    let zoom = Loading<[ModelDocument], DecodingError>.prism.loaded >>> [ModelDocument].ix(id: id)
-    return zoom.preview(state.home.documents)
+    // Held also while an import runs, and after one that failed.
+    state.home.documents.loadedOrPrevious?.first { $0.id == id }
 }

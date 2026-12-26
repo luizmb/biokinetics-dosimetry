@@ -13,6 +13,10 @@ public struct HomeState: Sendable, Equatable {
     public var isLoading: Bool { state.cards.is(.loading) }
     public var importError: String? { state.importErrorMessage }
     public var isLoadFailed: Bool { state.isLoadFailed }
+    /// "2 saved models couldn't be read…"; none when all were.
+    public var unreadableText: String? {
+        state.unreadableCount > 0 ? localized(L.Resource.Home.unreadable(state.unreadableCount)) : nil
+    }
     public var isFilePickerOpen: Bool { state.isFilePickerOpen }
     public var isCreditsOpen: Bool { state.isCreditsSheetOpen }
     public var isCreationOpen: Bool { state.isCreationSheetOpen }

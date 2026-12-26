@@ -74,16 +74,21 @@ extension World {
                         .contentsOfDirectory(at: dir, includingPropertiesForKeys: nil)
                         .filter { $0.pathExtension == "json" }
                     var docs: [ModelDocument] = []
+                    var unreadable: Set<String> = []
                     for url in urls {
-                        let data = try Data(contentsOf: url)
-                        if let doc = try? decoder.decode(ModelDocument.self, from: data) {
+                        if let data = try? Data(contentsOf: url), let doc = try? decoder.decode(ModelDocument.self, from: data) {
                             docs.append(doc)
+                        } else {
+                            unreadable.insert(url.deletingPathExtension().lastPathComponent)
                         }
                     }
                     // Files with not one readable among them are a failure, not a first launch: that one saves the samples,
                     // over whichever of the files have their names.
                     guard urls.isEmpty || !docs.isEmpty else { throw PersistenceError.decodingFailed("None of \(urls.count) files") }
-                    return docs.sorted { $0.name.compare($1.name, locale: locale) == .orderedAscending }
+                    return StoredDocuments(
+                        documents: docs.sorted { $0.name.compare($1.name, locale: locale) == .orderedAscending },
+                        unreadable: unreadable
+                    )
                 }
             },
             deleteDocument: { id in

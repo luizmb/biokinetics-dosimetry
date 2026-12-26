@@ -16,6 +16,7 @@ public struct HomeView: View {
             isLoading: viewStore.state.cards.value.is(.loading),
             importErrorMessage: viewStore.state.importErrorMessage,
             isLoadFailed: viewStore.state.isLoadFailed,
+            unreadableCount: viewStore.state.unreadableCount,
             onRetryLoading: { viewStore.dispatch(.retryLoading) },
             isFilePickerPresented: viewStore.binding(.state(\.isFilePickerOpen).action(review: { (open: Bool) in open ? .openFilePicker : .filePickerDismissed })),
             isCreationSheetPresented: viewStore.binding(.state(\.isCreationSheetOpen).action(review: { (open: Bool) in open ? .openCreationSheet : .dismissCreationSheet })),
@@ -54,6 +55,7 @@ struct HomeContent: View {
     let isLoading: Bool
     let importErrorMessage: String?
     let isLoadFailed: Bool
+    let unreadableCount: Int
     var onRetryLoading: () -> Void
     @Binding var isFilePickerPresented: Bool
     @Binding var isCreationSheetPresented: Bool
@@ -88,6 +90,15 @@ struct HomeContent: View {
                     VStack(alignment: .leading, spacing: 0) {
                         if isLoadFailed {
                             Banner(Text(L.Home.loadFailed), style: .error)
+                                .trailing {
+                                    Button(action: onRetryLoading) { Text(L.Common.tryAgain) }
+                                        .buttonStyle(.bordered)
+                                }
+                                .padding(.horizontal, isCompact ? 16 : 36)
+                                .padding(.bottom, 8)
+                        }
+                        if unreadableCount > 0 {
+                            Banner(Text(L.Home.unreadable(unreadableCount)), style: .warning)
                                 .trailing {
                                     Button(action: onRetryLoading) { Text(L.Common.tryAgain) }
                                         .buttonStyle(.bordered)

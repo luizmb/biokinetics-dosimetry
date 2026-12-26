@@ -74,6 +74,7 @@ fun HomeScreen(app: BiokineticsApp) {
     val isCompact by store.select { it.isCompact }
     val importError by store.select { it.importError.orNull() }
     val isLoadFailed by store.select { it.isLoadFailed }
+    val unreadable by store.select { it.unreadableText.orNull() }
     val isPickerOpen by store.select { it.isFilePickerOpen }
     val isCreationOpen by store.select { it.isCreationOpen }
     val isCreditsOpen by store.select { it.isCreditsOpen }
@@ -81,7 +82,7 @@ fun HomeScreen(app: BiokineticsApp) {
     // The editor's graph paper, fixed while the cards scroll over it: the glass has lines to bend, and Home and the
     // editor share a look.
     GlassScene(backdrop = { Backdrop(BackdropStyle.Grid(), Modifier.fillMaxSize()) }, Modifier.fillMaxSize()) {
-        Models(cards, isLoading, isCompact, isLoadFailed, importError, store::dispatch)
+        Models(cards, isLoading, isCompact, isLoadFailed, unreadable, importError, store::dispatch)
         TopBar(store::dispatch)
     }
     ModelFilePicker(isPickerOpen, store::dispatch)
@@ -105,7 +106,7 @@ private fun TopBar(dispatch: (HomeAction) -> Unit) = Row(
 }
 
 @Composable
-private fun Models(cards: List<HomeCard>, isLoading: Boolean, isCompact: Boolean, isLoadFailed: Boolean, importError: String?, dispatch: (HomeAction) -> Unit) {
+private fun Models(cards: List<HomeCard>, isLoading: Boolean, isCompact: Boolean, isLoadFailed: Boolean, unreadable: String?, importError: String?, dispatch: (HomeAction) -> Unit) {
     val insets = WindowInsets.safeDrawing.asPaddingValues()
     val direction = LocalLayoutDirection.current
     val side = if (isCompact) 16.dp else 36.dp
@@ -136,6 +137,15 @@ private fun Models(cards: List<HomeCard>, isLoading: Boolean, isCompact: Boolean
                     Modifier.animateItem(),
                     trailing = { SecondaryButton({ dispatch(HomeAction.retryLoading()) }, size = ButtonSize.Small) { Text(stringResource(R.string.common_try_again)) } },
                 ) { Text(stringResource(R.string.home_load_failed)) }
+            }
+        }
+        unreadable?.let { message ->
+            item("unreadable", { GridItemSpan(maxLineSpan) }) {
+                Banner(
+                    BannerStyle.Warning,
+                    Modifier.animateItem(),
+                    trailing = { SecondaryButton({ dispatch(HomeAction.retryLoading()) }, size = ButtonSize.Small) { Text(stringResource(R.string.common_try_again)) } },
+                ) { Text(message) }
             }
         }
         importError?.let { message ->

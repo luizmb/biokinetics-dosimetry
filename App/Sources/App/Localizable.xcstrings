@@ -9613,6 +9613,168 @@
         }
       }
     },
+    "%lld saved models couldn’t be read. Their files weren’t changed.": {
+      "comment": "L.Home.unreadable",
+      "extractionState": "manual",
+      "localizations": {
+        "en-GB": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld saved model couldn’t be read. Its file wasn’t changed."
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld saved models couldn’t be read. Their files weren’t changed."
+                }
+              }
+            }
+          }
+        },
+        "pt-BR": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld modelo salvo não pôde ser lido. O arquivo não foi alterado."
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld modelos salvos não puderam ser lidos. Os arquivos não foram alterados."
+                }
+              },
+              "zero": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld modelos salvos não puderam ser lidos. Os arquivos não foram alterados."
+                }
+              }
+            }
+          }
+        },
+        "es-ES": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "No se ha podido leer %lld modelo guardado. Su archivo no se ha modificado."
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "No se han podido leer %lld modelos guardados. Sus archivos no se han modificado."
+                }
+              }
+            }
+          }
+        },
+        "de-DE": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld gespeichertes Modell konnte nicht gelesen werden. Die Datei wurde nicht verändert."
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld gespeicherte Modelle konnten nicht gelesen werden. Die Dateien wurden nicht verändert."
+                }
+              }
+            }
+          }
+        },
+        "pl": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Nie udało się odczytać %lld zapisanego modelu. Plik nie został zmieniony."
+                }
+              },
+              "few": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Nie udało się odczytać %lld zapisanych modeli. Pliki nie zostały zmienione."
+                }
+              },
+              "many": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Nie udało się odczytać %lld zapisanych modeli. Pliki nie zostały zmienione."
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Nie udało się odczytać %lld zapisanego modelu. Pliki nie zostały zmienione."
+                }
+              }
+            }
+          }
+        },
+        "fr": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld modèle enregistré n’a pas pu être lu. Son fichier n’a pas été modifié."
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld modèles enregistrés n’ont pas pu être lus. Leurs fichiers n’ont pas été modifiés."
+                }
+              }
+            }
+          }
+        },
+        "it": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Impossibile leggere %lld modello salvato. Il file non è stato modificato."
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Impossibile leggere %lld modelli salvati. I file non sono stati modificati."
+                }
+              }
+            }
+          }
+        },
+        "zh-Hans": {
+          "variations": {
+            "plural": {
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "有 %lld 个已保存的模型无法读取。文件未被更改。"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "Loading…": {
       "comment": "L.Common.loading",
       "extractionState": "manual",

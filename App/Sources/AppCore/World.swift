@@ -28,7 +28,7 @@ public struct World: Sendable {
     public let deviceTraits: @Sendable () -> Publisher<DeviceTraits, Never>
     public let solver: @Sendable (BiokineticsSimulationPlan, CompartmentalModel) -> Publisher<[[Double]], Error>
     public let saveDocument: @Sendable (ModelDocument) -> Publisher<Void, PersistenceError>
-    public let loadAllDocuments: @Sendable () -> Publisher<[ModelDocument], PersistenceError>
+    public let loadAllDocuments: @Sendable () -> Publisher<StoredDocuments, PersistenceError>
     public let deleteDocument: @Sendable (UUID) -> Publisher<Void, PersistenceError>
 
     public init(
@@ -45,7 +45,7 @@ public struct World: Sendable {
         deviceTraits: @escaping @Sendable () -> Publisher<DeviceTraits, Never>,
         solver: @escaping @Sendable (BiokineticsSimulationPlan, CompartmentalModel) -> Publisher<[[Double]], Error>,
         saveDocument: @escaping @Sendable (ModelDocument) -> Publisher<Void, PersistenceError>,
-        loadAllDocuments: @escaping @Sendable () -> Publisher<[ModelDocument], PersistenceError>,
+        loadAllDocuments: @escaping @Sendable () -> Publisher<StoredDocuments, PersistenceError>,
         deleteDocument: @escaping @Sendable (UUID) -> Publisher<Void, PersistenceError>
     ) {
         self.xmlDecoder   = xmlDecoder

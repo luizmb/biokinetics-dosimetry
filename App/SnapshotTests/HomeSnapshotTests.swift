@@ -51,6 +51,14 @@ extension SnapshotTests {
             try await snap(feature, named: "home-load-failed")
         }
 
+        @Test func snapshotUnreadable() async throws {
+            var initial = HomeFeature.initialState(with: ())
+            initial.documents = .loaded([.iodo131])
+            initial.unreadable = ["a", "b"]
+            let feature = TestFeature<HomeFeature>(initial: initial, environment: env)
+            try await snap(feature, named: "home-unreadable")
+        }
+
         @Test func snapshotLoadingDocuments() async throws {
             var initial = HomeFeature.initialState(with: ())
             initial.documents = .loading(previous: [.iodo131])

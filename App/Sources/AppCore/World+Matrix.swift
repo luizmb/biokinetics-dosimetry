@@ -29,7 +29,7 @@ extension World {
             deviceTraits: { .just(.initial) },
             solver:       CalculatorFeature.Environment.alwaysSucceed.solve,
             saveDocument: { _ in .just(()) },
-            loadAllDocuments: { .just([]) },
+            loadAllDocuments: { .just(StoredDocuments(documents: [])) },
             deleteDocument:   { _ in .just(()) }
         )
     }
@@ -50,7 +50,7 @@ extension World {
             deviceTraits: { .just(.initial) },
             solver:       CalculatorFeature.Environment.alwaysSucceed.solve,
             saveDocument: { _ in .just(()) },
-            loadAllDocuments: { .just([]) },
+            loadAllDocuments: { .just(StoredDocuments(documents: [])) },
             deleteDocument:   { _ in .just(()) }
         )
     }

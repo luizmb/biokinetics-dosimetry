@@ -24,6 +24,8 @@ public enum HomeModule {
         public var documents: Loading<[ModelDocument], DecodingError> = .idle
         /// Why the saved models couldn't be read, until a load works. `documents` then has only what was made since.
         public var loadFailure: PersistenceError?
+        /// The files the last load couldn't read (see `StoredDocuments`); the models in the others are in `documents`.
+        public var unreadable: Set<String> = []
         /// Tracks the file-picker lifecycle.
         public var filePicker: Loading<Terminal, Never> = .idle
         public var isCreditsSheetOpen: Bool = false
@@ -55,7 +57,7 @@ public enum HomeModule {
         case setDraftName(String)
         // Document management
         case loadDocuments
-        case loadResult(Result<[ModelDocument], PersistenceError>)
+        case loadResult(Result<StoredDocuments, PersistenceError>)
         case newDocument(field: ModelField, name: String)
         case newDocumentReady(ModelDocument)
         case insertDocument(ModelDocument)
@@ -82,7 +84,7 @@ public enum HomeModule {
         public var newId:             @Sendable () -> UUID
         public var seedId:            @Sendable (String) -> UUID
         public var saveDocument:      @Sendable (ModelDocument) -> Publisher<Void, PersistenceError>
-        public var loadAllDocuments:  @Sendable () -> Publisher<[ModelDocument], PersistenceError>
+        public var loadAllDocuments:  @Sendable () -> Publisher<StoredDocuments, PersistenceError>
         public var deleteDocument:    @Sendable (UUID) -> Publisher<Void, PersistenceError>
         /// How the view state projection writes numbers: the world's.
         public var formatDouble:      @Sendable (Double, Int) -> String
@@ -96,7 +98,7 @@ public enum HomeModule {
             newId:            @escaping @Sendable () -> UUID,
             seedId:           @escaping @Sendable (String) -> UUID,
             saveDocument:     @escaping @Sendable (ModelDocument) -> Publisher<Void, PersistenceError>  = { _ in .just(()) },
-            loadAllDocuments: @escaping @Sendable () -> Publisher<[ModelDocument], PersistenceError>    = { .just([]) },
+            loadAllDocuments: @escaping @Sendable () -> Publisher<StoredDocuments, PersistenceError> = { .just(StoredDocuments(documents: [])) },
             deleteDocument:   @escaping @Sendable (UUID) -> Publisher<Void, PersistenceError>           = { _ in .just(()) },
             formatDouble:     @escaping @Sendable (Double, Int) -> String,
             formatInteger:    @escaping @Sendable (Int) -> String,
