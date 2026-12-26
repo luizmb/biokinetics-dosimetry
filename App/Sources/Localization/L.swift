@@ -183,6 +183,7 @@ public enum L {
         public static var importModel: LocalizedStringKey { "Import" }
         public static var importedCsvModel: LocalizedStringKey { "Imported CSV Model" }
         public static var importedModel: LocalizedStringKey { "Imported Model" }
+        public static var loadFailed: LocalizedStringKey { "Your saved models couldn’t be loaded. Nothing was deleted." }
         public static var loadingDocuments: LocalizedStringKey { "Loading documents…" }
         public static var new: LocalizedStringKey { "New" }
         public static var newBlankModel: LocalizedStringKey { "New blank model" }
@@ -421,6 +422,7 @@ public enum L {
             public static var importModel: LocalizedStringResource { "Import" }
             public static var importedCsvModel: LocalizedStringResource { "Imported CSV Model" }
             public static var importedModel: LocalizedStringResource { "Imported Model" }
+            public static var loadFailed: LocalizedStringResource { "Your saved models couldn’t be loaded. Nothing was deleted." }
             public static var loadingDocuments: LocalizedStringResource { "Loading documents…" }
             public static var new: LocalizedStringResource { "New" }
             public static var newBlankModel: LocalizedStringResource { "New blank model" }

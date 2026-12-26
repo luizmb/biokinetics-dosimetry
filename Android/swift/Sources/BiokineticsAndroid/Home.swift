@@ -12,6 +12,7 @@ public struct HomeState: Sendable, Equatable {
     public var cards: [HomeCard] { (state.cards.loadedOrPrevious ?? []).map { HomeCard(card: $0, localized: localized) } }
     public var isLoading: Bool { state.cards.is(.loading) }
     public var importError: String? { state.importErrorMessage }
+    public var isLoadFailed: Bool { state.isLoadFailed }
     public var isFilePickerOpen: Bool { state.isFilePickerOpen }
     public var isCreditsOpen: Bool { state.isCreditsSheetOpen }
     public var isCreationOpen: Bool { state.isCreationSheetOpen }
@@ -66,6 +67,7 @@ public struct FieldChoice: Sendable, Equatable {
 public struct HomeAction: Sendable {
     let action: HomeFeature.ViewAction
 
+    public static func retryLoading() -> HomeAction { .init(action: .retryLoading) }
     public static func openFilePicker() -> HomeAction { .init(action: .openFilePicker) }
     public static func closeFilePicker() -> HomeAction { .init(action: .filePickerDismissed) }
     public static func openCredits() -> HomeAction { .init(action: .openCredits) }

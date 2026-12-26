@@ -57,6 +57,7 @@ import lu.ios.vitral.GlassPanel
 import lu.ios.vitral.GlassScene
 import lu.ios.vitral.Hairline
 import lu.ios.vitral.PrimaryButton
+import lu.ios.vitral.SecondaryButton
 import lu.ios.vitral.Stat
 import lu.ios.vitral.SwatchStack
 import lu.ios.vitral.VitralTheme
@@ -72,6 +73,7 @@ fun HomeScreen(app: BiokineticsApp) {
     val isLoading by store.select { it.isLoading }
     val isCompact by store.select { it.isCompact }
     val importError by store.select { it.importError.orNull() }
+    val isLoadFailed by store.select { it.isLoadFailed }
     val isPickerOpen by store.select { it.isFilePickerOpen }
     val isCreationOpen by store.select { it.isCreationOpen }
     val isCreditsOpen by store.select { it.isCreditsOpen }
@@ -79,7 +81,7 @@ fun HomeScreen(app: BiokineticsApp) {
     // The editor's graph paper, fixed while the cards scroll over it: the glass has lines to bend, and Home and the
     // editor share a look.
     GlassScene(backdrop = { Backdrop(BackdropStyle.Grid(), Modifier.fillMaxSize()) }, Modifier.fillMaxSize()) {
-        Models(cards, isLoading, isCompact, importError, store::dispatch)
+        Models(cards, isLoading, isCompact, isLoadFailed, importError, store::dispatch)
         TopBar(store::dispatch)
     }
     ModelFilePicker(isPickerOpen, store::dispatch)
@@ -103,7 +105,7 @@ private fun TopBar(dispatch: (HomeAction) -> Unit) = Row(
 }
 
 @Composable
-private fun Models(cards: List<HomeCard>, isLoading: Boolean, isCompact: Boolean, importError: String?, dispatch: (HomeAction) -> Unit) {
+private fun Models(cards: List<HomeCard>, isLoading: Boolean, isCompact: Boolean, isLoadFailed: Boolean, importError: String?, dispatch: (HomeAction) -> Unit) {
     val insets = WindowInsets.safeDrawing.asPaddingValues()
     val direction = LocalLayoutDirection.current
     val side = if (isCompact) 16.dp else 36.dp
@@ -125,6 +127,15 @@ private fun Models(cards: List<HomeCard>, isLoading: Boolean, isCompact: Boolean
             Column(Modifier.padding(top = 8.dp)) {
                 Text(stringResource(R.string.home_title), Modifier.semantics { heading() }, style = VitralTheme.typography.title.copy(fontSize = 34.sp, lineHeight = 41.sp, fontWeight = FontWeight.Bold))
                 Text(stringResource(R.string.home_subtitle), style = VitralTheme.typography.subtitle, color = VitralTheme.colors.inkMuted)
+            }
+        }
+        if (isLoadFailed) {
+            item("load-failed", { GridItemSpan(maxLineSpan) }) {
+                Banner(
+                    BannerStyle.Error,
+                    Modifier.animateItem(),
+                    trailing = { SecondaryButton({ dispatch(HomeAction.retryLoading()) }, size = ButtonSize.Small) { Text(stringResource(R.string.common_try_again)) } },
+                ) { Text(stringResource(R.string.home_load_failed)) }
             }
         }
         importError?.let { message ->
