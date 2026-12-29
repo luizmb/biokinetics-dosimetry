@@ -192,6 +192,7 @@ public enum L {
         public static func restoreSamples(_ a1: Int) -> LocalizedStringKey { "Restore \(a1) sample models" }
         public static var restoreSamplesHint: LocalizedStringKey { "Brings back the sample models you deleted. Samples you edited stay as they are." }
         public static var sampleModels: LocalizedStringKey { "Sample models" }
+        public static var saveFailed: LocalizedStringKey { "Your latest changes couldn’t be saved. Closing the app would lose them." }
         public static var subtitle: LocalizedStringKey { "& Dosimetry" }
         public static var title: LocalizedStringKey { "Biokinetics" }
         public static func unreadable(_ a1: Int) -> LocalizedStringKey { "\(a1) saved models couldn’t be read. Their files weren’t changed." }
@@ -432,6 +433,7 @@ public enum L {
             public static func restoreSamples(_ a1: Int) -> LocalizedStringResource { "Restore \(a1) sample models" }
             public static var restoreSamplesHint: LocalizedStringResource { "Brings back the sample models you deleted. Samples you edited stay as they are." }
             public static var sampleModels: LocalizedStringResource { "Sample models" }
+            public static var saveFailed: LocalizedStringResource { "Your latest changes couldn’t be saved. Closing the app would lose them." }
             public static var subtitle: LocalizedStringResource { "& Dosimetry" }
             public static var title: LocalizedStringResource { "Biokinetics" }
             public static func unreadable(_ a1: Int) -> LocalizedStringResource { "\(a1) saved models couldn’t be read. Their files weren’t changed." }

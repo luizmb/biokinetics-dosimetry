@@ -17,6 +17,8 @@ public struct HomeView: View {
             importErrorMessage: viewStore.state.importErrorMessage,
             isLoadFailed: viewStore.state.isLoadFailed,
             unreadableCount: viewStore.state.unreadableCount,
+            isSaveFailed: viewStore.state.isSaveFailed,
+            onRetrySaving: { viewStore.dispatch(.retrySaving) },
             onRetryLoading: { viewStore.dispatch(.retryLoading) },
             isFilePickerPresented: viewStore.binding(.state(\.isFilePickerOpen).action(review: { (open: Bool) in open ? .openFilePicker : .filePickerDismissed })),
             isCreationSheetPresented: viewStore.binding(.state(\.isCreationSheetOpen).action(review: { (open: Bool) in open ? .openCreationSheet : .dismissCreationSheet })),
@@ -56,6 +58,8 @@ struct HomeContent: View {
     let importErrorMessage: String?
     let isLoadFailed: Bool
     let unreadableCount: Int
+    let isSaveFailed: Bool
+    var onRetrySaving: () -> Void
     var onRetryLoading: () -> Void
     @Binding var isFilePickerPresented: Bool
     @Binding var isCreationSheetPresented: Bool
@@ -88,6 +92,15 @@ struct HomeContent: View {
             GeometryReader { geo in
                 ScrollView(.vertical) {
                     VStack(alignment: .leading, spacing: 0) {
+                        if isSaveFailed {
+                            Banner(Text(L.Home.saveFailed), style: .error)
+                                .trailing {
+                                    Button(action: onRetrySaving) { Text(L.Common.tryAgain) }
+                                        .buttonStyle(.bordered)
+                                }
+                                .padding(.horizontal, isCompact ? 16 : 36)
+                                .padding(.bottom, 8)
+                        }
                         if isLoadFailed {
                             Banner(Text(L.Home.loadFailed), style: .error)
                                 .trailing {

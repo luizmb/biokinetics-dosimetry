@@ -109,6 +109,18 @@ struct AppAutosaveTests {
         #expect(s.receivedActions.isEmpty, "an unchanged document was written to disk anyway")
     }
 
+    /// The list has the edit, the disk doesn't: it's written again though nothing changed since.
+    @Test func aTickAfterAFailedWriteWritesAgain() async {
+        var state = editing(.validation)
+        state.home.unsaved = [ModelDocument.validation.id]
+        let s = store(initial: state)
+
+        s.dispatch(AppAction.autosaveEditor) { _ in }
+        await s.runEffects()
+
+        #expect(s.receive(savedDocument) { _, _ in } != nil)
+    }
+
     /// A failed import leaves the list as it was, so the document is still a saved one.
     @Test func aTickAfterAFailedImportWritesNothing() async {
         var state = editing(.validation)

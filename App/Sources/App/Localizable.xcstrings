@@ -9613,6 +9613,60 @@
         }
       }
     },
+    "Your latest changes couldn’t be saved. Closing the app would lose them.": {
+      "comment": "L.Home.saveFailed",
+      "extractionState": "manual",
+      "localizations": {
+        "en-GB": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Your latest changes couldn’t be saved. Closing the app would lose them."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Não foi possível salvar suas últimas alterações. Se o app for fechado, elas serão perdidas."
+          }
+        },
+        "es-ES": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No se han podido guardar tus últimos cambios. Si se cierra la app, se perderán."
+          }
+        },
+        "de-DE": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Deine letzten Änderungen konnten nicht gesichert werden. Wenn die App geschlossen wird, gehen sie verloren."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nie udało się zapisać ostatnich zmian. Zamknięcie aplikacji spowoduje ich utratę."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Impossible d’enregistrer vos dernières modifications. Si l’app est fermée, elles seront perdues."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Impossibile salvare le ultime modifiche. Se l’app viene chiusa, andranno perse."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "无法保存您最近的更改。关闭应用会丢失这些更改。"
+          }
+        }
+      }
+    },
     "%lld saved models couldn’t be read. Their files weren’t changed.": {
       "comment": "L.Home.unreadable",
       "extractionState": "manual",

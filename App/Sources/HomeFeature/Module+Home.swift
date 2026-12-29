@@ -26,6 +26,8 @@ public enum HomeModule {
         public var loadFailure: PersistenceError?
         /// The files the last load couldn't read (see `StoredDocuments`); the models in the others are in `documents`.
         public var unreadable: Set<String> = []
+        /// The documents that are not on disk as they are here: writing, or deleting, them failed the last time.
+        public var unsaved: Set<ModelDocument.ID> = []
         /// Tracks the file-picker lifecycle.
         public var filePicker: Loading<Terminal, Never> = .idle
         public var isCreditsSheetOpen: Bool = false
@@ -70,6 +72,10 @@ public enum HomeModule {
         case importCSV(Data)
         case importResult(Result<ModelDocument, DecodingError>)
         case saveDocument(ModelDocument)
+        /// The documents whose last write failed are others now.
+        case unsavedChanged(Set<ModelDocument.ID>)
+        /// Write them again, as they are now.
+        case retrySaving
         case duplicateDocument(ModelDocument.ID)
         case deleteDocument(ModelDocument.ID)
         case edit(document: ModelDocument)

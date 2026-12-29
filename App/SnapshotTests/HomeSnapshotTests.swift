@@ -51,6 +51,14 @@ extension SnapshotTests {
             try await snap(feature, named: "home-load-failed")
         }
 
+        @Test func snapshotSaveFailed() async throws {
+            var initial = HomeFeature.initialState(with: ())
+            initial.documents = .loaded([.iodo131])
+            initial.unsaved = [ModelDocument.iodo131.id]
+            let feature = TestFeature<HomeFeature>(initial: initial, environment: env)
+            try await snap(feature, named: "home-save-failed")
+        }
+
         @Test func snapshotUnreadable() async throws {
             var initial = HomeFeature.initialState(with: ())
             initial.documents = .loaded([.iodo131])

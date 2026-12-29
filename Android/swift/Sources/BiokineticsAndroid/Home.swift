@@ -13,6 +13,7 @@ public struct HomeState: Sendable, Equatable {
     public var isLoading: Bool { state.cards.is(.loading) }
     public var importError: String? { state.importErrorMessage }
     public var isLoadFailed: Bool { state.isLoadFailed }
+    public var isSaveFailed: Bool { state.isSaveFailed }
     /// "2 saved models couldn't be read…"; none when all were.
     public var unreadableText: String? {
         state.unreadableCount > 0 ? localized(L.Resource.Home.unreadable(state.unreadableCount)) : nil
@@ -72,6 +73,7 @@ public struct HomeAction: Sendable {
     let action: HomeFeature.ViewAction
 
     public static func retryLoading() -> HomeAction { .init(action: .retryLoading) }
+    public static func retrySaving() -> HomeAction { .init(action: .retrySaving) }
     public static func openFilePicker() -> HomeAction { .init(action: .openFilePicker) }
     public static func closeFilePicker() -> HomeAction { .init(action: .filePickerDismissed) }
     public static func openCredits() -> HomeAction { .init(action: .openCredits) }

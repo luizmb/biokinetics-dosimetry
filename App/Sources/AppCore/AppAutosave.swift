@@ -50,8 +50,8 @@ private func scheduleAutosaveTick() -> Behavior<AppAction, AppState, World> {
 
 /// Writes the edited document, but only if it differs from the copy Home already holds.
 ///
-/// Home's list *is* the record of what is on disk — `.saveDocument` updates it in the same reduce that
-/// schedules the write — so comparing against it is an exact "are there unsaved changes?" test, with no
+/// Home's list, but for the documents in `unsaved`, *is* the record of what is on disk — `.saveDocument` updates it
+/// in the same reduce that schedules the write — so comparing against it is an exact "are there unsaved changes?" test, with no
 /// extra bookkeeping state to drift. That makes panning the canvas or toggling a panel free: they tick,
 /// find the document unchanged, and write nothing.
 private func writeOnAutosaveTick() -> Behavior<AppAction, AppState, World> {
@@ -101,8 +101,9 @@ private func flushOnLeavingTheEditor() -> Behavior<AppAction, AppState, World> {
     }
 }
 
-/// The copy of `id` in Home's list — the last value that was persisted, or `nil` if it was never there.
+/// The copy of `id` in Home's list — the last value that was persisted, or `nil` if it was never there or its last
+/// write failed: then it's written again, changed or not.
 private func storedDocument(id: ModelDocument.ID, in state: AppState) -> ModelDocument? {
     // Held also while an import runs, and after one that failed.
-    state.home.documents.loadedOrPrevious?.first { $0.id == id }
+    state.home.unsaved.contains(id) ? nil : state.home.documents.loadedOrPrevious?.first { $0.id == id }
 }
